@@ -13,4 +13,9 @@ describe('Reports.tsx RBAC (class list refresh)', () => {
   it('refetches classes when staff appRole changes (parity with Attendance)', () => {
     expect(source).toMatch(/\}, \[user, isAdmin, staffMember\?\.appRole\]\);/);
   });
+
+  it('scopes attendance log fetch via shouldScopeAttendanceLogsByTeacherEmail', () => {
+    expect(source).toMatch(/shouldScopeAttendanceLogsByTeacherEmail\(isAdmin, staffMember\?\.appRole\)/);
+    expect(source).not.toMatch(/if \(!isAdmin && user\?\.email\)/);
+  });
 });

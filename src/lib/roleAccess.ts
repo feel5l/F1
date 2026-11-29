@@ -26,6 +26,14 @@ export function canViewAllClasses(isAdmin: boolean, appRole?: AppRole): boolean 
   );
 }
 
+/** When true, attendance log queries must filter by the signed-in teacher email (plain teachers). */
+export function shouldScopeAttendanceLogsByTeacherEmail(
+  isAdmin: boolean,
+  appRole?: AppRole
+): boolean {
+  return !canViewAllClasses(isAdmin, appRole);
+}
+
 export function shouldBootstrapAdminRole(
   email: string | null | undefined,
   roleData: { role?: string } | null | undefined

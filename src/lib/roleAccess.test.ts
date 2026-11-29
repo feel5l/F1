@@ -7,6 +7,7 @@ import {
   isRoleAllowedForNav,
   resolveEffectiveRole,
   shouldBootstrapAdminRole,
+  shouldScopeAttendanceLogsByTeacherEmail,
 } from './roleAccess';
 
 describe('deriveAuthRoleFlags', () => {
@@ -40,6 +41,19 @@ describe('canViewAllClasses', () => {
 
   it('denies plain teachers', () => {
     expect(canViewAllClasses(false, 'TEACHER')).toBe(false);
+  });
+});
+
+describe('shouldScopeAttendanceLogsByTeacherEmail', () => {
+  it('scopes plain teachers only', () => {
+    expect(shouldScopeAttendanceLogsByTeacherEmail(false, 'TEACHER')).toBe(true);
+  });
+
+  it('does not scope elevated roles that may list all logs in Firestore rules', () => {
+    expect(shouldScopeAttendanceLogsByTeacherEmail(false, 'ATTENDANCE_OFFICER')).toBe(false);
+    expect(shouldScopeAttendanceLogsByTeacherEmail(false, 'TEACHER_LEADER')).toBe(false);
+    expect(shouldScopeAttendanceLogsByTeacherEmail(false, 'SUPERVISOR')).toBe(false);
+    expect(shouldScopeAttendanceLogsByTeacherEmail(true, undefined)).toBe(false);
   });
 });
 

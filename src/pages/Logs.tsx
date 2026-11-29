@@ -18,9 +18,10 @@ import {
   hasGuardianPhone,
   sanitizeGuardianPhone,
 } from '../lib/whatsAppGuardian';
+import { shouldScopeAttendanceLogsByTeacherEmail } from '../lib/roleAccess';
 
 export default function Logs() {
-  const { user, isAdmin } = useAuth();
+  const { user, isAdmin, staffMember } = useAuth();
   const [logs, setLogs] = useState<AttendanceLog[]>([]);
   const [sessions, setSessions] = useState<Record<string, Session>>({});
   const [students, setStudents] = useState<Record<string, Student>>({});
@@ -31,16 +32,20 @@ export default function Logs() {
     const fetchLogs = async () => {
       setLoading(true);
       try {
+        const scopeByTeacher = shouldScopeAttendanceLogsByTeacherEmail(
+          isAdmin,
+          staffMember?.appRole
+        );
         let logsQuery;
-        if (isAdmin) {
-          logsQuery = query(collection(db, 'attendanceLogs'), orderBy('timestamp', 'desc'), limit(100));
-        } else {
+        if (scopeByTeacher && user?.email) {
           logsQuery = query(
             collection(db, 'attendanceLogs'),
-            where('teacherEmail', '==', user?.email),
+            where('teacherEmail', '==', user.email),
             orderBy('timestamp', 'desc'),
             limit(100)
           );
+        } else {
+          logsQuery = query(collection(db, 'attendanceLogs'), orderBy('timestamp', 'desc'), limit(100));
         }
         
         const logsSnap = await getDocs(logsQuery);
@@ -71,7 +76,7 @@ export default function Logs() {
       }
     };
     fetchLogs();
-  }, [user?.email, isAdmin]);
+  }, [user?.email, isAdmin, staffMember?.appRole]);
 
   const sendWhatsAppNotification = (log: AttendanceLog, student?: Student) => {
     if (!student || !hasGuardianPhone(student.guardianPhone)) {

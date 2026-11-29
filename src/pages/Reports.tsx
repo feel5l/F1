@@ -11,7 +11,7 @@ import { Badge } from '@/components/ui/badge';
 import { format } from 'date-fns';
 import { filterLogsByReportsDateRange } from '../lib/reportsLogDateFilter';
 import { filterClassesForUser } from '../lib/classAccess';
-import { canViewAllClasses } from '../lib/roleAccess';
+import { canViewAllClasses, shouldScopeAttendanceLogsByTeacherEmail } from '../lib/roleAccess';
 import { ar } from 'date-fns/locale';
 import {
   LineChart,
@@ -93,8 +93,10 @@ export default function Reports() {
     try {
       let q = query(collection(db, 'attendanceLogs'), orderBy('timestamp', 'desc'));
 
-      // Role based filtering
-      if (!isAdmin && user?.email) {
+      if (
+        shouldScopeAttendanceLogsByTeacherEmail(isAdmin, staffMember?.appRole) &&
+        user?.email
+      ) {
         q = query(q, where('teacherEmail', '==', user.email));
       }
 
