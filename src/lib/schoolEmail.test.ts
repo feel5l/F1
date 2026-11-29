@@ -14,6 +14,15 @@ describe('normalizeSchoolEmail', () => {
     expect(normalizeSchoolEmail('teacher@example.com')).toBe('teacher@example.com');
   });
 
+  it('leaves school-domain addresses unchanged (merged login flow)', () => {
+    expect(normalizeSchoolEmail('zayd12345@ghiabi.com')).toBe('zayd12345@ghiabi.com');
+    expect(normalizeSchoolEmail('  zayd12345@ghiabi.com ')).toBe('zayd12345@ghiabi.com');
+  });
+
+  it('does not double-append domain when identifier already contains @', () => {
+    expect(normalizeSchoolEmail('user@ghiabi.com')).not.toContain('@ghiabi.com@');
+  });
+
   it('returns empty string for blank input', () => {
     expect(normalizeSchoolEmail('   ')).toBe('');
   });
