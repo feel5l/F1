@@ -41,5 +41,6 @@ export function computeDashboardAttendanceRate(
   totalStudents: number
 ): number {
   if (totalStudents <= 0) return 0;
-  return Math.round(((present + late) / totalStudents) * 100);
+  const raw = Math.round(((present + late) / totalStudents) * 100);
+  return Math.min(100, raw);
 }

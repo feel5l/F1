@@ -8,4 +8,9 @@ describe('Students.tsx form wiring', () => {
   it('guards save with isStudentFormComplete', () => {
     expect(source).toMatch(/isStudentFormComplete/);
   });
+
+  it('parses CSV rows via shared import helpers (header row + row validation)', () => {
+    expect(source).toMatch(/csvImportStartIndex/);
+    expect(source).toMatch(/parseStudentImportRow/);
+  });
 });

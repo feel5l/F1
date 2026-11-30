@@ -47,4 +47,8 @@ describe('computeDashboardAttendanceRate', () => {
   it('does not count excused absences as attendance on dashboard', () => {
     expect(computeDashboardAttendanceRate(40, 5, 50)).toBe(90);
   });
+
+  it('caps at 100% when duplicate log rows inflate present+late above enrollment', () => {
+    expect(computeDashboardAttendanceRate(60, 10, 50)).toBe(100);
+  });
 });

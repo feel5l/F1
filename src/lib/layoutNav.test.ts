@@ -24,4 +24,22 @@ describe('visibleNavPathsForRole', () => {
     expect(paths).not.toContain('/classes');
     expect(paths).not.toContain('/attendance');
   });
+
+  it('gives attendance officers logs and attendance without student admin paths', () => {
+    const paths = visibleNavPathsForRole('ATTENDANCE_OFFICER');
+    expect(paths).toContain('/logs');
+    expect(paths).toContain('/attendance');
+    expect(paths).not.toContain('/students');
+    expect(paths).not.toContain('/classes');
+    expect(paths).not.toContain('/reports');
+  });
+
+  it('gives teacher leaders students, logs, attendance, and reports', () => {
+    const paths = visibleNavPathsForRole('TEACHER_LEADER');
+    expect(paths).toContain('/students');
+    expect(paths).toContain('/logs');
+    expect(paths).toContain('/attendance');
+    expect(paths).toContain('/reports');
+    expect(paths).not.toContain('/classes');
+  });
 });

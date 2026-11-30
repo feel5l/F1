@@ -8,4 +8,12 @@ describe('Dashboard.tsx wiring', () => {
   it('uses computeDashboardAttendanceRate for today KPI', () => {
     expect(source).toMatch(/computeDashboardAttendanceRate/);
   });
+
+  it('waits for signed-in user before querying Firestore stats', () => {
+    expect(source).toMatch(/if \(user\) fetchStats\(\)/);
+  });
+
+  it('refetches KPIs when staff appRole resolves', () => {
+    expect(source).toMatch(/\}, \[user, isAdmin, staffMember\?\.appRole\]\);/);
+  });
 });
