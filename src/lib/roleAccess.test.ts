@@ -26,6 +26,14 @@ describe('deriveAuthRoleFlags', () => {
       isSupervisor: true,
     });
   });
+
+  it('does not treat ATTENDANCE_OFFICER as teacher or supervisor (scoped class/log queries use appRole)', () => {
+    expect(deriveAuthRoleFlags('ATTENDANCE_OFFICER')).toEqual({
+      isAdmin: false,
+      isTeacher: false,
+      isSupervisor: false,
+    });
+  });
 });
 
 describe('canViewAllClasses', () => {
