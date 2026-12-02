@@ -11,6 +11,9 @@ const SMOKE_LOGIN_BUTTON_LABELS = [
   'إلغاء',
 ] as const;
 
+/** Reset submit must stay type="button" (merged PR #2) so nested login form is not submitted. */
+const RESET_SUBMIT_LABEL = 'إرسال الرابط';
+
 describe('e2e smoke selectors ↔ Login.tsx (Playwright smoke)', () => {
   const login = readFileSync(resolve(__dirname, '../pages/Login.tsx'), 'utf8');
   const smoke = readFileSync(resolve(__dirname, '../../e2e/smoke_test.py'), 'utf8');
@@ -33,5 +36,14 @@ describe('e2e smoke selectors ↔ Login.tsx (Playwright smoke)', () => {
     const title = 'غيابي - Ghiyabi';
     expect(login).toContain(title);
     expect(smoke).toContain(title);
+  });
+
+  it('keeps password-reset submit as a non-submit button with a stable Arabic label', () => {
+    expect(login).toContain(RESET_SUBMIT_LABEL);
+    expect(login).toMatch(
+      new RegExp(
+        `type="button"[^>]*onClick=\\{handleResetPassword\\}[\\s\\S]*${RESET_SUBMIT_LABEL}|${RESET_SUBMIT_LABEL}[\\s\\S]*type="button"[^>]*onClick=\\{handleResetPassword\\}`
+      )
+    );
   });
 });
