@@ -17,7 +17,7 @@ describe('AuthContext.tsx bootstrap wiring', () => {
     expect(authContext).toMatch(/deriveAuthRoleFlags/);
   });
 
-  it('parses Firestore role documents with parseAppRole', () => {
-    expect(authContext).toMatch(/parseAppRole/);
+  it('sanitizes role documents via buildRoleDataForAuthMerge', () => {
+    expect(authContext).toMatch(/buildRoleDataForAuthMerge/);
   });
 });

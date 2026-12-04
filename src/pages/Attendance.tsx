@@ -15,6 +15,7 @@ import { canViewAllClasses } from '../lib/roleAccess';
 import { filterClassesForUser } from '../lib/classAccess';
 import { countAttendanceStatuses } from '../lib/attendanceStats';
 import { canSubmitAttendanceSession } from '../lib/attendanceSubmit';
+import { parseAttendancePeriod } from '../lib/attendancePeriod';
 import { CheckCircle2, XCircle, Clock, FileText, Loader2 } from 'lucide-react';
 
 export default function Attendance() {
@@ -83,7 +84,7 @@ export default function Attendance() {
       // 1. Create session
       const sessionData = {
         date: serverTimestamp(),
-        period: parseInt(period),
+        period: parseAttendancePeriod(period, 2),
         subject,
         classId: selectedClass,
         teacherEmail: user.email,

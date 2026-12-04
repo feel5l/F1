@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import {
   mergeStaffWithRoleDoc,
   buildStaffFallbackFromRole,
+  buildRoleDataForAuthMerge,
   resolveStaffMemberAfterAuth,
 } from './authStaffMerge';
 import type { StaffMember } from '../types';
@@ -16,6 +17,21 @@ const baseStaff: StaffMember = {
   specialization: 'رياضيات',
   email: 't@school.com',
 };
+
+describe('buildRoleDataForAuthMerge', () => {
+  it('passes validated role when Firestore value is whitelisted', () => {
+    expect(buildRoleDataForAuthMerge({ role: 'ADMIN' })).toEqual({ role: 'ADMIN' });
+  });
+
+  it('keeps original roleData when value is invalid so merge can still ignore it', () => {
+    expect(buildRoleDataForAuthMerge({ role: 'SUPERADMIN' })).toEqual({ role: 'SUPERADMIN' });
+    expect(buildRoleDataForAuthMerge(null)).toBeNull();
+  });
+
+  it('trims and accepts spaced roles from Firestore', () => {
+    expect(buildRoleDataForAuthMerge({ role: '  TEACHER  ' })).toEqual({ role: 'TEACHER' });
+  });
+});
 
 describe('mergeStaffWithRoleDoc', () => {
   it('overrides appRole when roles document has role', () => {

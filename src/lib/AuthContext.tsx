@@ -5,8 +5,7 @@ import { collection, query, where, getDocs, doc, getDoc, setDoc } from 'firebase
 import { toast } from 'sonner';
 import { StaffMember, AppRole } from '../types';
 import { deriveAuthRoleFlags, shouldBootstrapAdminRole } from './roleAccess';
-import { parseAppRole } from './appRoleParse';
-import { resolveStaffMemberAfterAuth } from './authStaffMerge';
+import { buildRoleDataForAuthMerge, resolveStaffMemberAfterAuth } from './authStaffMerge';
 
 interface AuthContextType {
   user: User | null;
@@ -54,8 +53,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             ? ({ id: querySnapshot.docs[0].id, ...querySnapshot.docs[0].data() } as StaffMember)
             : null;
 
-          const parsedRole = parseAppRole(roleData?.role);
-          const roleDataForMerge = parsedRole ? { role: parsedRole } : roleData;
+          const roleDataForMerge = buildRoleDataForAuthMerge(roleData);
 
           setStaffMember(
             resolveStaffMemberAfterAuth(

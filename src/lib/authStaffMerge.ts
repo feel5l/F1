@@ -1,6 +1,14 @@
 import type { AppRole, StaffMember } from '../types';
 import { parseAppRole } from './appRoleParse';
 
+/** Whitelists role from roles/{email} before staff merge (AuthContext). */
+export function buildRoleDataForAuthMerge(
+  roleData: { role?: string } | null | undefined
+): { role?: string } | null | undefined {
+  const parsedRole = parseAppRole(roleData?.role);
+  return parsedRole ? { role: parsedRole } : roleData;
+}
+
 /** Applies roles/{email} as source of truth over staff.appRole (AuthContext). */
 export function mergeStaffWithRoleDoc(
   staff: StaffMember,

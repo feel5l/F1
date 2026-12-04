@@ -13,6 +13,11 @@ describe('parseAppRole', () => {
     expect(parseAppRole('  SUPERVISOR  ')).toBe('SUPERVISOR');
   });
 
+  it('rejects case-mismatched roles (privilege escalation guard)', () => {
+    expect(parseAppRole('admin')).toBeUndefined();
+    expect(parseAppRole('Teacher')).toBeUndefined();
+  });
+
   it('rejects invalid or empty values', () => {
     expect(parseAppRole('SUPERADMIN')).toBeUndefined();
     expect(parseAppRole('')).toBeUndefined();
