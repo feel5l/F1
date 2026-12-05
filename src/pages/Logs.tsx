@@ -12,9 +12,11 @@ import { ar } from 'date-fns/locale';
 import { MessageCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
+import { buildGuardianAbsenceWhatsAppUrl, hasGuardianPhone } from '../lib/whatsAppGuardian';
+import { shouldScopeAttendanceLogsByTeacherEmail } from '../lib/roleAccess';
 
 export default function Logs() {
-  const { user, isAdmin } = useAuth();
+  const { user, isAdmin, staffMember } = useAuth();
   const [logs, setLogs] = useState<AttendanceLog[]>([]);
   const [sessions, setSessions] = useState<Record<string, Session>>({});
   const [students, setStudents] = useState<Record<string, Student>>({});
@@ -25,16 +27,20 @@ export default function Logs() {
     const fetchLogs = async () => {
       setLoading(true);
       try {
+        const scopeByTeacher = shouldScopeAttendanceLogsByTeacherEmail(
+          isAdmin,
+          staffMember?.appRole
+        );
         let logsQuery;
-        if (isAdmin) {
-          logsQuery = query(collection(db, 'attendanceLogs'), orderBy('timestamp', 'desc'), limit(100));
-        } else {
+        if (scopeByTeacher && user?.email) {
           logsQuery = query(
             collection(db, 'attendanceLogs'),
-            where('teacherEmail', '==', user?.email),
+            where('teacherEmail', '==', user.email),
             orderBy('timestamp', 'desc'),
             limit(100)
           );
+        } else {
+          logsQuery = query(collection(db, 'attendanceLogs'), orderBy('timestamp', 'desc'), limit(100));
         }
         
         const logsSnap = await getDocs(logsQuery);
@@ -65,21 +71,25 @@ export default function Logs() {
       }
     };
     fetchLogs();
-  }, [user?.email, isAdmin]);
+  }, [user?.email, isAdmin, staffMember?.appRole]);
 
   const sendWhatsAppNotification = (log: AttendanceLog, student?: Student) => {
-    if (!student?.guardianPhone) {
+    if (!student || !hasGuardianPhone(student.guardianPhone)) {
       toast.error('رقم ولي الأمر غير متوفر لهذا الطالب');
       return;
     }
 
     const date = log.timestamp instanceof Timestamp ? log.timestamp.toDate() : new Date();
     const formattedDate = format(date, 'PPP', { locale: ar });
-    const message = `السلام عليكم، نود إحاطتكم بظهور ابنكم/ابنتكم ${student.fullName} غائباً (أو متأخراً) عن مدرسة زيد بن ثابت اليوم ${formattedDate}. نرجو تزويدنا بالعذر. شكراً لكم.`;
-    
-    // Clean phone number (keep only digits)
-    const cleanPhone = student.guardianPhone.replace(/[^0-9]/g, '');
-    const whatsappUrl = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(message)}`;
+    const whatsappUrl = buildGuardianAbsenceWhatsAppUrl(
+      student.guardianPhone,
+      student.fullName,
+      formattedDate
+    );
+    if (!whatsappUrl) {
+      toast.error('رقم ولي الأمر غير متوفر لهذا الطالب');
+      return;
+    }
     window.open(whatsappUrl, '_blank');
   };
 
