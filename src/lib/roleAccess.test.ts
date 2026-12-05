@@ -11,6 +11,14 @@ import {
 } from './roleAccess';
 
 describe('deriveAuthRoleFlags', () => {
+  it('defaults all flags false when appRole is missing', () => {
+    expect(deriveAuthRoleFlags(undefined)).toEqual({
+      isAdmin: false,
+      isTeacher: false,
+      isSupervisor: false,
+    });
+  });
+
   it('marks TEACHER_LEADER as teacher but not admin', () => {
     expect(deriveAuthRoleFlags('TEACHER_LEADER')).toEqual({
       isAdmin: false,
@@ -70,6 +78,19 @@ describe('shouldBootstrapAdminRole', () => {
     expect(shouldBootstrapAdminRole(BOOTSTRAP_ADMIN_EMAIL, null)).toBe(true);
     expect(shouldBootstrapAdminRole(BOOTSTRAP_ADMIN_EMAIL, { role: 'ADMIN' })).toBe(false);
     expect(shouldBootstrapAdminRole('other@ghiabi.com', null)).toBe(false);
+  });
+
+  it('treats empty role string as missing (re-bootstrap eligible)', () => {
+    expect(shouldBootstrapAdminRole(BOOTSTRAP_ADMIN_EMAIL, { role: '' })).toBe(true);
+  });
+
+  it('does not re-bootstrap when role field is whitespace-only (truthy in Firestore doc)', () => {
+    expect(shouldBootstrapAdminRole(BOOTSTRAP_ADMIN_EMAIL, { role: '   ' })).toBe(false);
+  });
+
+  it('does not re-bootstrap when any non-empty role string exists, even if invalid later', () => {
+    expect(shouldBootstrapAdminRole(BOOTSTRAP_ADMIN_EMAIL, { role: 'SUPERADMIN' })).toBe(false);
+    expect(shouldBootstrapAdminRole(BOOTSTRAP_ADMIN_EMAIL, { role: 'admin' })).toBe(false);
   });
 });
 

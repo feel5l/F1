@@ -12,12 +12,7 @@ import { ar } from 'date-fns/locale';
 import { MessageCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
-import {
-  buildAbsenceWhatsAppMessage,
-  buildGuardianWhatsAppUrl,
-  hasGuardianPhone,
-  sanitizeGuardianPhone,
-} from '../lib/whatsAppGuardian';
+import { buildGuardianAbsenceWhatsAppUrl, hasGuardianPhone } from '../lib/whatsAppGuardian';
 import { shouldScopeAttendanceLogsByTeacherEmail } from '../lib/roleAccess';
 
 export default function Logs() {
@@ -86,11 +81,15 @@ export default function Logs() {
 
     const date = log.timestamp instanceof Timestamp ? log.timestamp.toDate() : new Date();
     const formattedDate = format(date, 'PPP', { locale: ar });
-    const message = buildAbsenceWhatsAppMessage(student.fullName, formattedDate);
-    const whatsappUrl = buildGuardianWhatsAppUrl(
-      sanitizeGuardianPhone(student.guardianPhone),
-      message
+    const whatsappUrl = buildGuardianAbsenceWhatsAppUrl(
+      student.guardianPhone,
+      student.fullName,
+      formattedDate
     );
+    if (!whatsappUrl) {
+      toast.error('رقم ولي الأمر غير متوفر لهذا الطالب');
+      return;
+    }
     window.open(whatsappUrl, '_blank');
   };
 

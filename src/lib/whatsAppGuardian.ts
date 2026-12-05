@@ -14,3 +14,14 @@ export function buildAbsenceWhatsAppMessage(studentName: string, formattedDate: 
 export function buildGuardianWhatsAppUrl(cleanPhone: string, message: string): string {
   return `https://wa.me/${cleanPhone}?text=${encodeURIComponent(message)}`;
 }
+
+/** Full absence-notification URL for Logs.tsx (sanitized phone + Arabic template). */
+export function buildGuardianAbsenceWhatsAppUrl(
+  guardianPhone: string | undefined | null,
+  studentName: string,
+  formattedDate: string
+): string | null {
+  if (!hasGuardianPhone(guardianPhone)) return null;
+  const message = buildAbsenceWhatsAppMessage(studentName, formattedDate);
+  return buildGuardianWhatsAppUrl(sanitizeGuardianPhone(guardianPhone), message);
+}

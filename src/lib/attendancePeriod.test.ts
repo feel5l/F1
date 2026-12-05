@@ -16,4 +16,9 @@ describe('parseAttendancePeriod', () => {
     expect(parseAttendancePeriod('0', 2)).toBe(2);
     expect(parseAttendancePeriod('-1', 2)).toBe(2);
   });
+
+  it('uses parseInt prefix behavior and default fallback of 1', () => {
+    expect(parseAttendancePeriod('3rd')).toBe(3);
+    expect(parseAttendancePeriod('abc')).toBe(1);
+  });
 });

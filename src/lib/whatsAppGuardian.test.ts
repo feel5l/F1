@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   buildAbsenceWhatsAppMessage,
+  buildGuardianAbsenceWhatsAppUrl,
   buildGuardianWhatsAppUrl,
   hasGuardianPhone,
   sanitizeGuardianPhone,
@@ -39,5 +40,19 @@ describe('buildGuardianWhatsAppUrl', () => {
   it('builds a wa.me URL with encoded Arabic message', () => {
     const url = buildGuardianWhatsAppUrl('966501234567', 'مرحباً');
     expect(url).toBe(`https://wa.me/966501234567?text=${encodeURIComponent('مرحباً')}`);
+  });
+});
+
+describe('buildGuardianAbsenceWhatsAppUrl', () => {
+  it('returns null when guardian phone is missing or not dialable', () => {
+    expect(buildGuardianAbsenceWhatsAppUrl('', 'أحمد', 'اليوم')).toBeNull();
+    expect(buildGuardianAbsenceWhatsAppUrl('---', 'أحمد', 'اليوم')).toBeNull();
+  });
+
+  it('builds a wa.me link with sanitized phone and absence template', () => {
+    const url = buildGuardianAbsenceWhatsAppUrl('050-111-2222', 'سارة', '٥ ديسمبر ٢٠٢٦');
+    expect(url).toMatch(/^https:\/\/wa\.me\/0501112222\?text=/);
+    expect(decodeURIComponent(url!.split('text=')[1])).toContain('سارة');
+    expect(decodeURIComponent(url!.split('text=')[1])).toContain('٥ ديسمبر ٢٠٢٦');
   });
 });

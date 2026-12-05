@@ -31,6 +31,10 @@ describe('buildRoleDataForAuthMerge', () => {
   it('trims and accepts spaced roles from Firestore', () => {
     expect(buildRoleDataForAuthMerge({ role: '  TEACHER  ' })).toEqual({ role: 'TEACHER' });
   });
+
+  it('leaves lowercase roles unchanged so merge does not grant elevation', () => {
+    expect(buildRoleDataForAuthMerge({ role: 'admin' })).toEqual({ role: 'admin' });
+  });
 });
 
 describe('mergeStaffWithRoleDoc', () => {
@@ -49,6 +53,11 @@ describe('mergeStaffWithRoleDoc', () => {
   it('ignores invalid role values from Firestore', () => {
     expect(mergeStaffWithRoleDoc(baseStaff, { role: 'SUPERADMIN' }).appRole).toBe('TEACHER');
   });
+
+  it('does not elevate privileges via case-mismatched role strings', () => {
+    expect(mergeStaffWithRoleDoc(baseStaff, { role: 'admin' }).appRole).toBe('TEACHER');
+    expect(mergeStaffWithRoleDoc(baseStaff, { role: 'Teacher' }).appRole).toBe('TEACHER');
+  });
 });
 
 describe('resolveStaffMemberAfterAuth', () => {
@@ -66,6 +75,12 @@ describe('resolveStaffMemberAfterAuth', () => {
 
   it('returns null when neither staff nor role exists', () => {
     expect(resolveStaffMemberAfterAuth(null, null, 'x@school.com', 'X')).toBeNull();
+  });
+
+  it('returns null when only an invalid roles document exists (no staff row)', () => {
+    expect(resolveStaffMemberAfterAuth(null, { role: 'SUPERADMIN' }, 'x@school.com', 'X')).toBeNull();
+    expect(resolveStaffMemberAfterAuth(null, { role: 'admin' }, 'x@school.com', 'X')).toBeNull();
+    expect(resolveStaffMemberAfterAuth(null, { role: '   ' }, 'x@school.com', 'X')).toBeNull();
   });
 });
 
