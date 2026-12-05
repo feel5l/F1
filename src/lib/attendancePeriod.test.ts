@@ -16,4 +16,14 @@ describe('parseAttendancePeriod', () => {
     expect(parseAttendancePeriod('0', 2)).toBe(2);
     expect(parseAttendancePeriod('-1', 2)).toBe(2);
   });
+
+  it('uses parseInt prefix semantics for malformed Select values', () => {
+    expect(parseAttendancePeriod('3rd', 1)).toBe(3);
+    expect(parseAttendancePeriod('10px', 1)).toBe(10);
+  });
+
+  it('falls back when value is not a finite positive integer', () => {
+    expect(parseAttendancePeriod('NaN', 4)).toBe(4);
+    expect(parseAttendancePeriod('Infinity', 4)).toBe(4);
+  });
 });

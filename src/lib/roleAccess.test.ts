@@ -11,6 +11,30 @@ import {
 } from './roleAccess';
 
 describe('deriveAuthRoleFlags', () => {
+  it('fail-closes when appRole is missing (signed-out or unresolved staff)', () => {
+    expect(deriveAuthRoleFlags(undefined)).toEqual({
+      isAdmin: false,
+      isTeacher: false,
+      isSupervisor: false,
+    });
+  });
+
+  it('marks ADMIN only as admin', () => {
+    expect(deriveAuthRoleFlags('ADMIN')).toEqual({
+      isAdmin: true,
+      isTeacher: false,
+      isSupervisor: false,
+    });
+  });
+
+  it('marks plain TEACHER as teacher only', () => {
+    expect(deriveAuthRoleFlags('TEACHER')).toEqual({
+      isAdmin: false,
+      isTeacher: true,
+      isSupervisor: false,
+    });
+  });
+
   it('marks TEACHER_LEADER as teacher but not admin', () => {
     expect(deriveAuthRoleFlags('TEACHER_LEADER')).toEqual({
       isAdmin: false,
@@ -70,6 +94,16 @@ describe('shouldBootstrapAdminRole', () => {
     expect(shouldBootstrapAdminRole(BOOTSTRAP_ADMIN_EMAIL, null)).toBe(true);
     expect(shouldBootstrapAdminRole(BOOTSTRAP_ADMIN_EMAIL, { role: 'ADMIN' })).toBe(false);
     expect(shouldBootstrapAdminRole('other@ghiabi.com', null)).toBe(false);
+  });
+
+  it('treats empty role field as missing so first admin login can seed roles doc', () => {
+    expect(shouldBootstrapAdminRole(BOOTSTRAP_ADMIN_EMAIL, {})).toBe(true);
+    expect(shouldBootstrapAdminRole(BOOTSTRAP_ADMIN_EMAIL, { role: '' })).toBe(true);
+  });
+
+  it('does not bootstrap when a non-empty role string exists (even if invalid after parse)', () => {
+    expect(shouldBootstrapAdminRole(BOOTSTRAP_ADMIN_EMAIL, { role: '   ' })).toBe(false);
+    expect(shouldBootstrapAdminRole(BOOTSTRAP_ADMIN_EMAIL, { role: 'SUPERADMIN' })).toBe(false);
   });
 });
 

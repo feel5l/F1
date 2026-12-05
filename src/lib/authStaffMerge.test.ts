@@ -67,6 +67,18 @@ describe('resolveStaffMemberAfterAuth', () => {
   it('returns null when neither staff nor role exists', () => {
     expect(resolveStaffMemberAfterAuth(null, null, 'x@school.com', 'X')).toBeNull();
   });
+
+  it('does not synthesize staff from blank or invalid roles doc alone', () => {
+    expect(resolveStaffMemberAfterAuth(null, { role: '' }, 'x@school.com', 'X')).toBeNull();
+    expect(resolveStaffMemberAfterAuth(null, { role: 'admin' }, 'x@school.com', 'X')).toBeNull();
+  });
+});
+
+describe('buildRoleDataForAuthMerge with empty role field', () => {
+  it('passes through roleData when role key is absent or empty after trim', () => {
+    expect(buildRoleDataForAuthMerge({})).toEqual({});
+    expect(buildRoleDataForAuthMerge({ role: '' })).toEqual({ role: '' });
+  });
 });
 
 describe('buildStaffFallbackFromRole', () => {
