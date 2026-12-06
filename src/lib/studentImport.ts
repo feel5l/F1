@@ -21,3 +21,20 @@ export function parseStudentImportRow(row: string[]): ParsedStudentImportRow | n
     parentEmail: row[3]?.trim() ?? '',
   };
 }
+
+/** Firestore payload for a CSV-imported student (Students.tsx). */
+export function buildImportedStudentDocument(
+  parsed: ParsedStudentImportRow,
+  classId: string,
+  className: string = ''
+) {
+  return {
+    fullName: parsed.fullName,
+    classId,
+    className,
+    guardianName: parsed.guardianName,
+    guardianPhone: parsed.guardianPhone,
+    parentEmail: parsed.parentEmail,
+    isActive: true as const,
+  };
+}

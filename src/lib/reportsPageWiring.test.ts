@@ -5,8 +5,8 @@ import { describe, it, expect } from 'vitest';
 describe('Reports.tsx wiring', () => {
   const source = readFileSync(resolve(__dirname, '../pages/Reports.tsx'), 'utf8');
 
-  it('uses computeReportsDisciplineRate for summary rate', () => {
-    expect(source).toMatch(/computeReportsDisciplineRate/);
+  it('builds summary stats via shared reports KPI helper', () => {
+    expect(source).toMatch(/buildReportsPageStats/);
   });
 
   it('filters logs by shared date-range helper and class access helper', () => {

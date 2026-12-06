@@ -1,5 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
+  buildDashboardAttendanceKpisFromLogs,
+  buildReportsPageStats,
   computeAttendanceRate,
   computeDashboardAttendanceRate,
   computeReportsDisciplineRate,
@@ -60,5 +62,71 @@ describe('computeDashboardAttendanceRate', () => {
 
   it('caps at 100% when duplicate log rows inflate present+late above enrollment', () => {
     expect(computeDashboardAttendanceRate(60, 10, 50)).toBe(100);
+  });
+});
+
+describe('buildReportsPageStats', () => {
+  it('aggregates status buckets and discipline rate in one pass', () => {
+    expect(
+      buildReportsPageStats([
+        { status: 'حاضر' },
+        { status: 'حاضر' },
+        { status: 'غائب' },
+        { status: 'متأخر' },
+        { status: 'بعذر' },
+      ])
+    ).toEqual({
+      total: 5,
+      present: 2,
+      absent: 1,
+      late: 1,
+      excused: 1,
+      rate: 80,
+    });
+  });
+
+  it('ignores corrupted status values when computing rate', () => {
+    expect(
+      buildReportsPageStats([
+        { status: 'حاضر' },
+        // @ts-expect-error legacy row
+        { status: 'UNKNOWN' },
+      ])
+    ).toEqual({
+      total: 2,
+      present: 1,
+      absent: 0,
+      late: 0,
+      excused: 0,
+      rate: 50,
+    });
+  });
+});
+
+describe('buildDashboardAttendanceKpisFromLogs', () => {
+  it('maps log counts to dashboard KPI fields using enrollment denominator', () => {
+    expect(
+      buildDashboardAttendanceKpisFromLogs(
+        [{ status: 'حاضر' }, { status: 'متأخر' }, { status: 'غائب' }, { status: 'بعذر' }],
+        10
+      )
+    ).toEqual({
+      absentToday: 1,
+      lateToday: 1,
+      attendanceRate: 20,
+    });
+  });
+
+  it('caps attendance rate when logs exceed enrolled students', () => {
+    expect(
+      buildDashboardAttendanceKpisFromLogs(
+        Array.from({ length: 12 }, () => ({ status: 'حاضر' as const })),
+        10
+      )
+    ).toEqual({
+      absentToday: 0,
+      lateToday: 0,
+      attendanceRate: 100,
+    });
   });
 });

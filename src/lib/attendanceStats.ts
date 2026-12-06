@@ -44,3 +44,46 @@ export function computeDashboardAttendanceRate(
   const raw = Math.round(((present + late) / totalStudents) * 100);
   return Math.min(100, raw);
 }
+
+export interface ReportsPageStats extends AttendanceStatusCounts {
+  total: number;
+  rate: number;
+}
+
+/** Aggregates Reports.tsx KPI buckets and discipline rate from filtered logs. */
+export function buildReportsPageStats(
+  logs: ReadonlyArray<{ status: AttendanceStatus }>
+): ReportsPageStats {
+  const total = logs.length;
+  const counts = countAttendanceStatuses(logs);
+  const rate = computeReportsDisciplineRate(
+    counts.present,
+    counts.late,
+    counts.excused,
+    total
+  );
+  return { total, ...counts, rate };
+}
+
+export interface DashboardAttendanceKpis {
+  absentToday: number;
+  lateToday: number;
+  attendanceRate: number;
+}
+
+/** Derives dashboard today KPIs from attendance logs and enrolled student count. */
+export function buildDashboardAttendanceKpisFromLogs(
+  logs: ReadonlyArray<{ status: AttendanceStatus }>,
+  totalStudents: number
+): DashboardAttendanceKpis {
+  const counts = countAttendanceStatuses(logs);
+  return {
+    absentToday: counts.absent,
+    lateToday: counts.late,
+    attendanceRate: computeDashboardAttendanceRate(
+      counts.present,
+      counts.late,
+      totalStudents
+    ),
+  };
+}

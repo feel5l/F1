@@ -12,5 +12,6 @@ describe('Students.tsx form wiring', () => {
   it('parses CSV rows via shared import helpers (header row + row validation)', () => {
     expect(source).toMatch(/csvImportStartIndex/);
     expect(source).toMatch(/parseStudentImportRow/);
+    expect(source).toMatch(/buildImportedStudentDocument/);
   });
 });

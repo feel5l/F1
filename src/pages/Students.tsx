@@ -14,7 +14,11 @@ import { Badge } from '@/components/ui/badge';
 import { Plus, Edit2, Trash2, Search, Download, Upload, FileSpreadsheet } from 'lucide-react';
 import Papa from 'papaparse';
 import { isStudentFormComplete } from '../lib/studentFormValidation';
-import { csvImportStartIndex, parseStudentImportRow } from '../lib/studentImport';
+import {
+  buildImportedStudentDocument,
+  csvImportStartIndex,
+  parseStudentImportRow,
+} from '../lib/studentImport';
 import { filterStudents } from '../lib/studentListFilter';
 
 export default function Students() {
@@ -171,15 +175,14 @@ export default function Students() {
           for (let i = startIndex; i < data.length; i++) {
             const parsed = parseStudentImportRow(data[i]);
             if (!parsed) continue;
-            await addDoc(collection(db, 'students'), {
-              fullName: parsed.fullName,
-              classId: importClassId,
-              className: selectedClass?.name || '',
-              guardianName: parsed.guardianName,
-              guardianPhone: parsed.guardianPhone,
-              parentEmail: parsed.parentEmail,
-              isActive: true,
-            });
+            await addDoc(
+              collection(db, 'students'),
+              buildImportedStudentDocument(
+                parsed,
+                importClassId,
+                selectedClass?.name || ''
+              )
+            );
             count++;
           }
           

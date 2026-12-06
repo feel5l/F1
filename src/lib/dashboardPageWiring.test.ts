@@ -5,8 +5,8 @@ import { describe, it, expect } from 'vitest';
 describe('Dashboard.tsx wiring', () => {
   const source = readFileSync(resolve(__dirname, '../pages/Dashboard.tsx'), 'utf8');
 
-  it('uses computeDashboardAttendanceRate for today KPI', () => {
-    expect(source).toMatch(/computeDashboardAttendanceRate/);
+  it('derives today KPIs via shared dashboard attendance helper', () => {
+    expect(source).toMatch(/buildDashboardAttendanceKpisFromLogs/);
   });
 
   it('waits for signed-in user before querying Firestore stats', () => {
