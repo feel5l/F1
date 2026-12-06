@@ -112,6 +112,11 @@ describe('resolveEffectiveRole', () => {
     expect(resolveEffectiveRole(undefined, false)).toBe('TEACHER');
     expect(resolveEffectiveRole(undefined, true)).toBe('ADMIN');
   });
+
+  it('prefers explicit staff appRole over isAdmin fallback (avoids stale admin flag)', () => {
+    expect(resolveEffectiveRole('TEACHER', true)).toBe('TEACHER');
+    expect(resolveEffectiveRole('ATTENDANCE_OFFICER', true)).toBe('ATTENDANCE_OFFICER');
+  });
 });
 
 describe('navigation access', () => {
@@ -121,8 +126,12 @@ describe('navigation access', () => {
     expect(isRoleAllowedForNav('TEACHER', allowed)).toBe(false);
   });
 
-  it('returns Arabic labels for known roles', () => {
+  it('returns Arabic labels for every whitelisted app role', () => {
+    expect(getRoleLabel('ADMIN')).toBe('مدير نظام');
+    expect(getRoleLabel('TEACHER')).toBe('معلم');
+    expect(getRoleLabel('TEACHER_LEADER')).toBe('رائد نشاط / رئيس قسم');
     expect(getRoleLabel('ATTENDANCE_OFFICER')).toBe('مسؤول غياب');
+    expect(getRoleLabel('SUPERVISOR')).toBe('مشرف');
     expect(getRoleLabel('UNKNOWN')).toBe('موظف');
   });
 });

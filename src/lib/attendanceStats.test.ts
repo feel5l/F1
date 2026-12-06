@@ -17,6 +17,16 @@ describe('countAttendanceStatuses', () => {
     ]);
     expect(counts).toEqual({ present: 2, absent: 1, late: 1, excused: 1 });
   });
+
+  it('ignores unknown status values instead of miscounting', () => {
+    const counts = countAttendanceStatuses([
+      { status: 'حاضر' },
+      { status: 'غائب' },
+      // @ts-expect-error — corrupted or legacy row must not inflate KPI buckets
+      { status: 'unknown' },
+    ]);
+    expect(counts).toEqual({ present: 1, absent: 1, late: 0, excused: 0 });
+  });
 });
 
 describe('computeAttendanceRate', () => {

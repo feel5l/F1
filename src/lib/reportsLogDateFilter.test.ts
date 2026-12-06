@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { startOfDay, subMilliseconds } from 'date-fns';
 import { filterLogsByReportsDateRange } from './reportsLogDateFilter';
 
 const ts = (d: Date) => ({ toDate: () => d });
@@ -25,5 +26,28 @@ describe('filterLogsByReportsDateRange', () => {
 
   it('filters from start of month', () => {
     expect(filterLogsByReportsDateRange(logs, 'month', now).map((l) => l.id)).toEqual(['1', '2']);
+  });
+
+  it('includes logs at the start of today and excludes the previous calendar day', () => {
+    const edgeNow = new Date('2026-11-26T15:30:00Z');
+    const todayStart = startOfDay(edgeNow);
+    const edgeLogs = [
+      { id: 'at-start', timestamp: ts(todayStart) },
+      { id: 'yesterday', timestamp: ts(subMilliseconds(todayStart, 1)) },
+    ];
+    expect(filterLogsByReportsDateRange(edgeLogs, 'today', edgeNow).map((l) => l.id)).toEqual([
+      'at-start',
+    ]);
+  });
+
+  it('uses a rolling 7-day window for week (boundary inclusive)', () => {
+    const edgeNow = new Date('2026-11-26T12:00:00Z');
+    const exactlySevenDays = new Date('2026-11-19T12:00:00Z');
+    const justBeforeSevenDays = new Date('2026-11-19T11:59:59Z');
+    const edgeLogs = [
+      { id: 'in', timestamp: ts(exactlySevenDays) },
+      { id: 'out', timestamp: ts(justBeforeSevenDays) },
+    ];
+    expect(filterLogsByReportsDateRange(edgeLogs, 'week', edgeNow).map((l) => l.id)).toEqual(['in']);
   });
 });

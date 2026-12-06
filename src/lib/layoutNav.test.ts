@@ -42,4 +42,9 @@ describe('visibleNavPathsForRole', () => {
     expect(paths).toContain('/reports');
     expect(paths).not.toContain('/classes');
   });
+
+  it('returns no paths for unknown roles (fail-closed nav)', () => {
+    expect(visibleNavPathsForRole('')).toEqual([]);
+    expect(visibleNavPathsForRole('HACKER')).toEqual([]);
+  });
 });

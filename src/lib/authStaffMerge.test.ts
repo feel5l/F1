@@ -49,6 +49,12 @@ describe('mergeStaffWithRoleDoc', () => {
   it('ignores invalid role values from Firestore', () => {
     expect(mergeStaffWithRoleDoc(baseStaff, { role: 'SUPERADMIN' }).appRole).toBe('TEACHER');
   });
+
+  it('treats roles/{email} as source of truth for privilege changes', () => {
+    const adminStaff = { ...baseStaff, appRole: 'ADMIN' as const };
+    expect(mergeStaffWithRoleDoc(adminStaff, { role: 'TEACHER' }).appRole).toBe('TEACHER');
+    expect(mergeStaffWithRoleDoc(baseStaff, { role: 'ADMIN' }).appRole).toBe('ADMIN');
+  });
 });
 
 describe('resolveStaffMemberAfterAuth', () => {
