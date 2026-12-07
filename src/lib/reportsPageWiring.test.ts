@@ -13,4 +13,8 @@ describe('Reports.tsx wiring', () => {
     expect(source).toMatch(/filterLogsByReportsDateRange/);
     expect(source).toMatch(/filterClassesForUser/);
   });
+
+  it('aggregates chart trend buckets via shared helper', () => {
+    expect(source).toMatch(/aggregateReportsTrendByDay/);
+  });
 });

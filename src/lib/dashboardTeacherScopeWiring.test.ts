@@ -12,7 +12,8 @@ describe('Dashboard.tsx teacher scope', () => {
 
   it('limits plain-teacher student counts to classes assigned by teacherEmail', () => {
     expect(source).toMatch(/where\('teacherEmail', '==', user\?\.email\)/);
-    expect(source).toMatch(/where\('classId', 'in', classIds\)/);
+    expect(source).toMatch(/chunkForFirestoreIn/);
+    expect(source).toMatch(/where\('classId', 'in', chunk\)/);
   });
 
   it('scopes today logs via shouldScopeAttendanceLogsByTeacherEmail, not isAdmin alone', () => {
