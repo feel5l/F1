@@ -9,6 +9,12 @@ describe('Students.tsx form wiring', () => {
     expect(source).toMatch(/isStudentFormComplete/);
   });
 
+  it('syncs className and CSV export via shared helpers', () => {
+    expect(source).toMatch(/buildStudentSavePayload/);
+    expect(source).toMatch(/buildStudentExportRow/);
+    expect(source).toMatch(/formatCsvRow/);
+  });
+
   it('parses CSV rows via shared import helpers (header row + row validation)', () => {
     expect(source).toMatch(/csvImportStartIndex/);
     expect(source).toMatch(/parseStudentImportRow/);

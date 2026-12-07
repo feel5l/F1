@@ -20,6 +20,13 @@ import {
   parseStudentImportRow,
 } from '../lib/studentImport';
 import { filterStudents } from '../lib/studentListFilter';
+import { buildStudentSavePayload } from '../lib/studentSavePayload';
+import {
+  buildStudentExportRow,
+  resolveStudentExportClassName,
+  STUDENT_EXPORT_HEADERS,
+} from '../lib/studentCsvExport';
+import { formatCsvRow } from '../lib/csvExport';
 
 export default function Students() {
   const [students, setStudents] = useState<Student[]>([]);
@@ -64,22 +71,15 @@ export default function Students() {
   }, []);
 
   const exportToCSV = () => {
-    const headers = ["المعرف", "الاسم الكامل", "الفصل", "اسم ولي الأمر", "هاتف ولي الأمر", "الحالة"];
-    const rows = students.map(s => {
-      const className = classes.find(c => c.id === s.classId)?.name || s.className || 'غير محدد';
-      const status = s.isActive ? 'نشط' : 'غير نشط';
-      return [
-        s.id,
-        s.fullName,
-        className,
-        s.guardianName || '-',
-        s.guardianPhone || '-',
-        status
-      ];
-    });
+    const rows = students.map((s) =>
+      formatCsvRow(
+        buildStudentExportRow(s, resolveStudentExportClassName(s, classes))
+      )
+    );
 
-    const csvContent = "data:text/csv;charset=utf-8,\uFEFF" 
-      + [headers, ...rows].map(e => e.join(",")).join("\n");
+    const csvContent =
+      'data:text/csv;charset=utf-8,\uFEFF' +
+      [formatCsvRow([...STUDENT_EXPORT_HEADERS]), ...rows].join('\n');
       
     const encodedUri = encodeURI(csvContent);
     const link = document.createElement("a");
@@ -123,15 +123,11 @@ export default function Students() {
       return;
     }
 
-    const selectedClass = classes.find(c => c.id === formData.classId);
-    const dataToSave = {
-      ...formData,
-      className: selectedClass?.name || formData.className
-    };
+    const dataToSave = buildStudentSavePayload(formData, classes);
 
     try {
       if (editingStudent) {
-        await updateDoc(doc(db, 'students', editingStudent.id), dataToSave);
+        await updateDoc(doc(db, 'students', editingStudent.id), { ...dataToSave });
         toast.success('تم تحديث بيانات الطالب');
       } else {
         await addDoc(collection(db, 'students'), dataToSave);

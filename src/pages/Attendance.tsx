@@ -17,7 +17,7 @@ import { countAttendanceStatuses } from '../lib/attendanceStats';
 import { buildDefaultAttendanceMap } from '../lib/attendanceInit';
 import { buildAttendanceLogPayloads } from '../lib/attendanceLogBatch';
 import { canSubmitAttendanceSession } from '../lib/attendanceSubmit';
-import { parseAttendancePeriod } from '../lib/attendancePeriod';
+import { buildAttendanceSessionFields } from '../lib/attendanceSession';
 import { CheckCircle2, XCircle, Clock, FileText, Loader2 } from 'lucide-react';
 
 export default function Attendance() {
@@ -81,10 +81,7 @@ export default function Attendance() {
       // 1. Create session
       const sessionData = {
         date: serverTimestamp(),
-        period: parseAttendancePeriod(period, 2),
-        subject,
-        classId: selectedClass,
-        teacherEmail: user.email,
+        ...buildAttendanceSessionFields(subject, period, selectedClass, user.email),
       };
       const sessionRef = await addDoc(collection(db, 'sessions'), sessionData);
 

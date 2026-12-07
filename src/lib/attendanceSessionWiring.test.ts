@@ -11,10 +11,7 @@ describe('Attendance.tsx session + batch log wiring', () => {
 
   it('writes sessions with teacherEmail, classId, subject, and numeric period', () => {
     expect(attendance).toMatch(/collection\(db, 'sessions'\)/);
-    expect(attendance).toMatch(/teacherEmail:\s*user\.email/);
-    expect(attendance).toMatch(/classId:\s*selectedClass/);
-    expect(attendance).toMatch(/subject,/);
-    expect(attendance).toMatch(/period:\s*parseAttendancePeriod\(period/);
+    expect(attendance).toMatch(/buildAttendanceSessionFields\(subject, period, selectedClass, user\.email\)/);
   });
 
   it('creates attendanceLogs in parallel with session id and teacher email', () => {

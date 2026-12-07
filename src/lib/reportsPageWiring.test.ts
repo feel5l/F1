@@ -17,4 +17,9 @@ describe('Reports.tsx wiring', () => {
   it('aggregates chart trend buckets via shared helper', () => {
     expect(source).toMatch(/aggregateReportsTrendByDay/);
   });
+
+  it('builds pie chart slices and CSV rows via shared helpers', () => {
+    expect(source).toMatch(/buildReportsPieChartData/);
+    expect(source).toMatch(/formatCsvRow/);
+  });
 });

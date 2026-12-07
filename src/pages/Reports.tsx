@@ -31,6 +31,8 @@ import {
 import { AttendanceLog, Class, Student, AttendanceStatus } from '../types';
 import { buildReportsPageStats } from '../lib/attendanceStats';
 import { aggregateReportsTrendByDay } from '../lib/reportsTrend';
+import { buildReportsPieChartData } from '../lib/reportsPieChart';
+import { formatCsvRow } from '../lib/csvExport';
 import { Download, Calendar as CalendarIcon, Filter, Search, Loader2 } from 'lucide-react';
 
 const STATUS_COLORS: Record<AttendanceStatus, string> = {
@@ -154,23 +156,20 @@ export default function Reports() {
     });
   }, [logs]);
 
-  const pieData = [
-    { name: 'حاضر', value: stats.present, color: STATUS_COLORS['حاضر'] },
-    { name: 'غائب', value: stats.absent, color: STATUS_COLORS['غائب'] },
-    { name: 'متأخر', value: stats.late, color: STATUS_COLORS['متأخر'] },
-    { name: 'بعذر', value: stats.excused, color: STATUS_COLORS['بعذر'] },
-  ].filter(d => d.value > 0);
+  const pieData = buildReportsPieChartData(stats, STATUS_COLORS);
 
   const exportCSV = () => {
     const headers = ["التاريخ", "الطالب", "الحالة", "الملاحظات"];
-    const rows = logs.map(l => [
-      format(l.timestamp.toDate(), 'yyyy-MM-dd HH:mm'),
-      l.studentId, // Would be better to join name
-      l.status,
-      l.note || ""
-    ]);
-    const csvContent = "data:text/csv;charset=utf-8," 
-      + [headers, ...rows].map(e => e.join(",")).join("\n");
+    const rows = logs.map((l) =>
+      formatCsvRow([
+        format(l.timestamp.toDate(), 'yyyy-MM-dd HH:mm'),
+        l.studentId,
+        l.status,
+        l.note || '',
+      ])
+    );
+    const csvContent =
+      'data:text/csv;charset=utf-8,' + [formatCsvRow(headers), ...rows].join('\n');
       
     const encodedUri = encodeURI(csvContent);
     const link = document.createElement("a");
