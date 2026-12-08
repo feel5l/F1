@@ -27,6 +27,7 @@ import {
 } from 'recharts';
 import { AttendanceLog, Class, Student, AttendanceStatus } from '../types';
 import { buildReportsPageStats } from '../lib/attendanceStats';
+import { formatCsvRow } from '../lib/csvExport';
 import { Download, Calendar as CalendarIcon, Filter, Search, Loader2 } from 'lucide-react';
 
 const STATUS_COLORS: Record<AttendanceStatus, string> = {
@@ -178,7 +179,7 @@ export default function Reports() {
       l.note || ""
     ]);
     const csvContent = "data:text/csv;charset=utf-8," 
-      + [headers, ...rows].map(e => e.join(",")).join("\n");
+      + [headers, ...rows].map((e) => formatCsvRow(e.map(String))).join("\n");
       
     const encodedUri = encodeURI(csvContent);
     const link = document.createElement("a");

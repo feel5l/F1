@@ -15,6 +15,8 @@ import { canViewAllClasses } from '../lib/roleAccess';
 import { filterClassesForUser } from '../lib/classAccess';
 import { countAttendanceStatuses } from '../lib/attendanceStats';
 import { canSubmitAttendanceSession } from '../lib/attendanceSubmit';
+import { buildDefaultAttendanceMap } from '../lib/attendanceInit';
+import { buildAttendanceSessionFields } from '../lib/attendanceSession';
 import { CheckCircle2, XCircle, Clock, FileText, Loader2 } from 'lucide-react';
 
 export default function Attendance() {
@@ -47,12 +49,7 @@ export default function Attendance() {
       const studentList = snap.docs.map(doc => ({ id: doc.id, ...doc.data() } as Student));
       setStudents(studentList);
       
-      // Initialize attendance with default "Present"
-      const initial: typeof attendance = {};
-      studentList.forEach(s => {
-        initial[s.id] = { status: 'حاضر', note: '' };
-      });
-      setAttendance(initial);
+      setAttendance(buildDefaultAttendanceMap(studentList));
       setLoading(false);
     };
     fetchStudents();
@@ -83,10 +80,7 @@ export default function Attendance() {
       // 1. Create session
       const sessionData = {
         date: serverTimestamp(),
-        period: parseInt(period),
-        subject,
-        classId: selectedClass,
-        teacherEmail: user.email,
+        ...buildAttendanceSessionFields(subject, period, selectedClass, user.email),
       };
       const sessionRef = await addDoc(collection(db, 'sessions'), sessionData);
 
