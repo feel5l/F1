@@ -26,6 +26,8 @@ import {
   Pie
 } from 'recharts';
 import { AttendanceLog, Class, Student, AttendanceStatus } from '../types';
+import { buildReportsPageStats } from '../lib/attendanceStats';
+import { formatCsvRow } from '../lib/csvExport';
 import { Download, Calendar as CalendarIcon, Filter, Search, Loader2 } from 'lucide-react';
 
 const STATUS_COLORS: Record<AttendanceStatus, string> = {
@@ -125,15 +127,7 @@ export default function Reports() {
 
       setLogs(logsData);
 
-      // Calculate Stats
-      const total = logsData.length;
-      const present = logsData.filter(l => l.status === 'حاضر').length;
-      const absent = logsData.filter(l => l.status === 'غائب').length;
-      const late = logsData.filter(l => l.status === 'متأخر').length;
-      const excused = logsData.filter(l => l.status === 'بعذر').length;
-      const rate = total > 0 ? ((present + late + excused) / total) * 100 : 0;
-
-      setStats({ total, present, absent, late, excused, rate: Math.round(rate) });
+      setStats(buildReportsPageStats(logsData));
 
     } catch (err) {
       console.error(err);
@@ -185,7 +179,7 @@ export default function Reports() {
       l.note || ""
     ]);
     const csvContent = "data:text/csv;charset=utf-8," 
-      + [headers, ...rows].map(e => e.join(",")).join("\n");
+      + [headers, ...rows].map((e) => formatCsvRow(e.map(String))).join("\n");
       
     const encodedUri = encodeURI(csvContent);
     const link = document.createElement("a");
