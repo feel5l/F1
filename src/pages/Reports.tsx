@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
-import { format, startOfDay, endOfDay, subDays, startOfMonth, endOfMonth, isWithinInterval } from 'date-fns';
+import { format, endOfDay, endOfMonth, isWithinInterval } from 'date-fns';
 import { ar } from 'date-fns/locale';
 import {
   LineChart,
@@ -30,6 +30,7 @@ import { buildReportsPageStats } from '../lib/attendanceStats';
 import { formatCsvRow } from '../lib/csvExport';
 import { canViewAllClasses, shouldScopeAttendanceLogsByTeacherEmail } from '../lib/roleAccess';
 import { filterClassesForUser } from '../lib/classAccess';
+import { filterAttendanceLogsByDateRange } from '../lib/reportsLogDateRange';
 import { Download, Calendar as CalendarIcon, Filter, Search, Loader2 } from 'lucide-react';
 
 const STATUS_COLORS: Record<AttendanceStatus, string> = {
@@ -110,18 +111,7 @@ export default function Reports() {
       const snap = await getDocs(q);
       let logsData = snap.docs.map(doc => ({ id: doc.id, ...doc.data() } as AttendanceLog));
 
-      // Filter by Date Range (client-side for simplicity since we want relative ranges)
-      const now = new Date();
-      if (dateRange === 'today') {
-        const start = startOfDay(now);
-        logsData = logsData.filter(l => l.timestamp.toDate() >= start);
-      } else if (dateRange === 'week') {
-        const start = subDays(now, 7);
-        logsData = logsData.filter(l => l.timestamp.toDate() >= start);
-      } else if (dateRange === 'month') {
-        const start = startOfMonth(now);
-        logsData = logsData.filter(l => l.timestamp.toDate() >= start);
-      }
+      logsData = filterAttendanceLogsByDateRange(logsData, dateRange, new Date());
 
       setLogs(logsData);
 
