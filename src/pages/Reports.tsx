@@ -28,6 +28,8 @@ import {
 import { AttendanceLog, Class, Student, AttendanceStatus } from '../types';
 import { buildReportsPageStats } from '../lib/attendanceStats';
 import { formatCsvRow } from '../lib/csvExport';
+import { canViewAllClasses, shouldScopeAttendanceLogsByTeacherEmail } from '../lib/roleAccess';
+import { filterClassesForUser } from '../lib/classAccess';
 import { Download, Calendar as CalendarIcon, Filter, Search, Loader2 } from 'lucide-react';
 
 const STATUS_COLORS: Record<AttendanceStatus, string> = {
@@ -38,7 +40,7 @@ const STATUS_COLORS: Record<AttendanceStatus, string> = {
 };
 
 export default function Reports() {
-  const { isAdmin, user } = useAuth();
+  const { isAdmin, user, staffMember } = useAuth();
   const [classes, setClasses] = useState<Class[]>([]);
   const [students, setStudents] = useState<Student[]>([]);
   const [selectedClass, setSelectedClass] = useState<string>('all');
@@ -62,17 +64,14 @@ export default function Reports() {
         const classSnap = await getDocs(collection(db, 'classes'));
         const classList = classSnap.docs.map(doc => ({ id: doc.id, ...doc.data() } as Class));
         
-        if (isAdmin) {
-          setClasses(classList);
-        } else {
-          setClasses(classList.filter(c => c.teacherEmail === user?.email));
-        }
+        const canViewAll = canViewAllClasses(isAdmin, staffMember?.appRole);
+        setClasses(filterClassesForUser(classList, canViewAll, user?.email));
       } catch (err) {
         console.error(err);
       }
     };
     if (user) fetchInitialData();
-  }, [user, isAdmin]);
+  }, [user, isAdmin, staffMember?.appRole]);
 
   useEffect(() => {
     if (selectedClass === 'all') {
@@ -94,8 +93,7 @@ export default function Reports() {
     try {
       let q = query(collection(db, 'attendanceLogs'), orderBy('timestamp', 'desc'));
 
-      // Role based filtering
-      if (!isAdmin && user?.email) {
+      if (shouldScopeAttendanceLogsByTeacherEmail(isAdmin, staffMember?.appRole) && user?.email) {
         q = query(q, where('teacherEmail', '==', user.email));
       }
 
@@ -138,14 +136,14 @@ export default function Reports() {
 
   useEffect(() => {
     fetchLogs();
-  }, [selectedClass, selectedStudent, dateRange]);
+  }, [selectedClass, selectedStudent, dateRange, isAdmin, staffMember?.appRole, user?.email]);
 
   useEffect(() => {
     const interval = setInterval(() => {
       fetchLogs();
     }, 5 * 60 * 1000); // 5 minutes refresh
     return () => clearInterval(interval);
-  }, [selectedClass, selectedStudent, dateRange]);
+  }, [selectedClass, selectedStudent, dateRange, isAdmin, staffMember?.appRole, user?.email]);
 
   // Chart Data: Trends by Date
   const trendData = React.useMemo(() => {
