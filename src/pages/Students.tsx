@@ -13,6 +13,12 @@ import { Student, Class } from '../types';
 import { Badge } from '@/components/ui/badge';
 import { Plus, Edit2, Trash2, Search, Download, Upload, FileSpreadsheet } from 'lucide-react';
 import Papa from 'papaparse';
+import { formatCsvRow } from '../lib/csvExport';
+import {
+  buildImportedStudentDocument,
+  csvImportStartIndex,
+  parseStudentImportRow,
+} from '../lib/studentImport';
 
 export default function Students() {
   const [students, setStudents] = useState<Student[]>([]);
@@ -72,7 +78,7 @@ export default function Students() {
     });
 
     const csvContent = "data:text/csv;charset=utf-8,\uFEFF" 
-      + [headers, ...rows].map(e => e.join(",")).join("\n");
+      + [headers, ...rows].map((e) => formatCsvRow(e.map(String))).join("\n");
       
     const encodedUri = encodeURI(csvContent);
     const link = document.createElement("a");
@@ -160,24 +166,17 @@ export default function Students() {
       complete: async (results) => {
         try {
           const data = results.data as string[][];
-          // Skip header if exists (simple check if first row contains non-typical names)
-          const startIndex = (data[0][0]?.includes('الاسم') || data[0][0]?.includes('Name')) ? 1 : 0;
-          
+          const startIndex = csvImportStartIndex(data[0]?.[0]);
+          const selectedClass = classes.find(c => c.id === importClassId);
+
           let count = 0;
           for (let i = startIndex; i < data.length; i++) {
-            const row = data[i];
-            const name = row[0]?.trim();
-            if (name) {
-              const selectedClass = classes.find(c => c.id === importClassId);
-              await addDoc(collection(db, 'students'), {
-                fullName: name,
-                classId: importClassId,
-                className: selectedClass?.name || '',
-                guardianName: row[1]?.trim() || '',
-                guardianPhone: row[2]?.trim() || '',
-                parentEmail: row[3]?.trim() || '',
-                isActive: true,
-              });
+            const parsed = parseStudentImportRow(data[i]);
+            if (parsed) {
+              await addDoc(
+                collection(db, 'students'),
+                buildImportedStudentDocument(parsed, importClassId, selectedClass?.name || '')
+              );
               count++;
             }
           }
