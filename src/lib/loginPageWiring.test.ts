@@ -24,4 +24,17 @@ describe('Login page auth wiring (Google + school email + password reset)', () =
   it('does not send password reset before validation passes', () => {
     expect(loginSrc).toMatch(/if \(!canRequestPasswordReset\(resetEmail\)\)/);
   });
+
+  it('keeps reset dialog controls as type=button (merged PR #2 — avoid login form submit)', () => {
+    const resetBlock = loginSrc.slice(loginSrc.indexOf('<Dialog open={isResetOpen}'));
+    expect(resetBlock).toMatch(/DialogTrigger[\s\S]*type="button"/);
+    expect(resetBlock).toMatch(
+      /<Button type="button" onClick=\{handleResetPassword\}/
+    );
+    expect(resetBlock).toMatch(
+      /<Button type="button" variant="outline" onClick=\{\(\) => setIsResetOpen\(false\)\}/
+    );
+    expect(resetBlock).toContain('id="resetEmail"');
+    expect(resetBlock).toMatch(/id="resetEmail"[\s\S]*type="text"/);
+  });
 });
