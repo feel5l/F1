@@ -5,9 +5,11 @@ import { useAuth } from '../lib/AuthContext';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Users, UserMinus, Clock, CheckCircle2 } from 'lucide-react';
 import { Student, AttendanceLog } from '../types';
+import { buildDashboardAttendanceKpisFromLogs } from '../lib/attendanceStats';
+import { canViewAllClasses, shouldScopeAttendanceLogsByTeacherEmail } from '../lib/roleAccess';
 
 export default function Dashboard() {
-  const { user, isAdmin } = useAuth();
+  const { user, isAdmin, staffMember } = useAuth();
   const [stats, setStats] = useState({
     totalStudents: 0,
     absentToday: 0,
@@ -26,7 +28,8 @@ export default function Dashboard() {
 
         // 1. Total Students
         let totalStudents = 0;
-        if (isAdmin) {
+        const canViewAll = canViewAllClasses(isAdmin, staffMember?.appRole);
+        if (canViewAll) {
           const studentsSnap = await getDocs(collection(db, 'students'));
           totalStudents = studentsSnap.size;
         } else {
@@ -44,7 +47,7 @@ export default function Dashboard() {
 
         // 2. Logs for today
         let queryConstraints = [where('timestamp', '>=', todayTS)];
-        if (!isAdmin && user?.email) {
+        if (shouldScopeAttendanceLogsByTeacherEmail(isAdmin, staffMember?.appRole) && user?.email) {
           queryConstraints.push(where('teacherEmail', '==', user.email));
         }
 
@@ -55,17 +58,13 @@ export default function Dashboard() {
         const logsSnap = await getDocs(logsQuery);
         const logs = logsSnap.docs.map(doc => doc.data() as AttendanceLog);
 
-        const absentCount = logs.filter(l => l.status === 'غائب').length;
-        const lateCount = logs.filter(l => l.status === 'متأخر').length;
-        const presentCount = logs.filter(l => l.status === 'حاضر').length;
-
-        const rate = totalStudents > 0 ? ((presentCount + lateCount) / totalStudents) * 100 : 0;
+        const kpis = buildDashboardAttendanceKpisFromLogs(logs, totalStudents);
 
         setStats({
           totalStudents,
-          absentToday: absentCount,
-          lateToday: lateCount,
-          attendanceRate: Math.round(rate),
+          absentToday: kpis.absentToday,
+          lateToday: kpis.lateToday,
+          attendanceRate: kpis.attendanceRate,
         });
       } catch (err) {
         console.error(err);
@@ -74,8 +73,8 @@ export default function Dashboard() {
       }
     };
 
-    fetchStats();
-  }, []);
+    if (user) fetchStats();
+  }, [user, isAdmin, staffMember?.appRole]);
 
   const kpis = [
     { title: 'إجمالي الطلاب', value: stats.totalStudents, icon: Users, color: 'text-blue-600', bg: 'bg-blue-100' },
