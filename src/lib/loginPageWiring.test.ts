@@ -10,6 +10,13 @@ describe('Login page auth wiring (Google + school email + password reset)', () =
     expect(loginSrc).toMatch(/signInWithEmailAndPassword\(auth,\s*loginIdentifier/);
   });
 
+  it('does not regress to inline @ghiabi.com append (merged PR #2 → schoolEmail helper)', () => {
+    expect(loginSrc).not.toMatch(/includes\('@'\)/);
+    expect(loginSrc).not.toMatch(/@ghiabi\.com`/);
+    expect(loginSrc).toMatch(/normalizeSchoolEmail\(email\)/);
+    expect(loginSrc).toMatch(/normalizeSchoolEmail\(resetEmail\)/);
+  });
+
   it('gates password reset and normalizes reset email', () => {
     expect(loginSrc).toContain('canRequestPasswordReset');
     expect(loginSrc).toMatch(/const fullEmail = normalizeSchoolEmail\(resetEmail\)/);
