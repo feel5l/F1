@@ -38,4 +38,9 @@ describe('canRequestPasswordReset', () => {
     expect(canRequestPasswordReset('zayd12345')).toBe(true);
     expect(canRequestPasswordReset('   ')).toBe(false);
   });
+
+  it('accepts trimmed username-only reset identifiers (merged PR #2)', () => {
+    expect(canRequestPasswordReset('  zayd12345  ')).toBe(true);
+    expect(canRequestPasswordReset('teacher@example.com')).toBe(true);
+  });
 });

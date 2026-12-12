@@ -12,6 +12,7 @@ describe('Login page auth wiring (Google + school email + password reset)', () =
 
   it('gates password reset and normalizes reset email', () => {
     expect(loginSrc).toContain('canRequestPasswordReset');
+    expect(loginSrc).toMatch(/const fullEmail = normalizeSchoolEmail\(resetEmail\)/);
     expect(loginSrc).toMatch(/sendPasswordResetEmail\(auth,\s*fullEmail\)/);
   });
 
