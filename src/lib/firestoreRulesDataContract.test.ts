@@ -56,6 +56,47 @@ describe('Firestore rules ↔ client data contracts', () => {
     expect(session.teacherEmail).toContain('@');
   });
 
+  it('keeps AppRole union aligned with isValidStaff optional appRole whitelist', () => {
+    const roleUnion = typesSrc.match(/export type AppRole = (.+);/);
+    expect(roleUnion).not.toBeNull();
+    const fromTypes = [...roleUnion![1].matchAll(/"([^"]+)"/g)].map((m) => m[1]);
+    const fromRules = parseQuotedListFromRules(/data\.appRole in \[([^\]]+)\]/, "'");
+    expect(fromTypes.sort()).toEqual(fromRules.sort());
+    expect(fromTypes).toHaveLength(5);
+  });
+
+  it('attendance session submit matches isValidSession fields (date added via serverTimestamp)', () => {
+    const sessionBlock = attendanceSrc.match(/const sessionData = \{[\s\S]*?};/);
+    expect(sessionBlock).not.toBeNull();
+    expect(sessionBlock![0]).toContain('serverTimestamp()');
+    expect(sessionBlock![0]).toContain('buildAttendanceSessionFields');
+    const session = buildAttendanceSessionFields('لغتي', '2', 'class-1', 'teacher@ghiabi.com');
+    expect(session.subject.length).toBeGreaterThan(0);
+    expect(session.subject.length).toBeLessThanOrEqual(100);
+    expect(session.period).toBeGreaterThanOrEqual(1);
+    expect(session.period).toBeLessThanOrEqual(10);
+    expect(rulesSrc).toMatch(/function isValidSession\(data\)[\s\S]*data\.teacherEmail is string/);
+  });
+
+  it('attendance log rows include every field enforced by isValidLog', () => {
+    const logBlock = attendanceSrc.match(/addDoc\(collection\(db,\s*'attendanceLogs'\),\s*\{([\s\S]*?)\}\)/);
+    expect(logBlock).not.toBeNull();
+    const logBody = logBlock![1];
+    const requiredKeys = [
+      'studentId',
+      'sessionId',
+      'classId',
+      'teacherEmail',
+      'status',
+      'timestamp',
+    ] as const;
+    for (const key of requiredKeys) {
+      expect(logBody).toContain(key);
+    }
+    expect(rulesSrc).toMatch(/function isValidLog\(data\)[\s\S]*isValidId\(data\.studentId\)/);
+    expect(rulesSrc).toMatch(/data\.status in \['حاضر', 'غائب', 'متأخر', 'بعذر'\]/);
+  });
+
   it('imported student documents satisfy isValidStudent required fields', () => {
     const row = parseStudentImportRow(['طلال', 'ولي', '0500000000', 'p@x.com'])!;
     const doc = buildImportedStudentDocument(row, 'class-x', 'الصف 1أ');
