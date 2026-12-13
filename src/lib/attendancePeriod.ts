@@ -4,5 +4,8 @@ export function parseAttendancePeriod(period: string, fallback = 1): number {
   if (!Number.isFinite(parsed) || parsed < 1) {
     return fallback;
   }
+  if (parsed > 10) {
+    return 10;
+  }
   return parsed;
 }

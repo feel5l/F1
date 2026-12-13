@@ -12,4 +12,9 @@ describe('parseAttendancePeriod', () => {
     expect(parseAttendancePeriod('abc', 2)).toBe(2);
     expect(parseAttendancePeriod('0', 2)).toBe(2);
   });
+
+  it('clamps periods above Firestore isValidSession max (10)', () => {
+    expect(parseAttendancePeriod('11')).toBe(10);
+    expect(parseAttendancePeriod('99', 2)).toBe(10);
+  });
 });

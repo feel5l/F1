@@ -33,6 +33,16 @@ describe('Login page auth wiring (Google + school email + password reset)', () =
     expect(loginSrc).toMatch(/if \(!canRequestPasswordReset\(resetEmail\)\)/);
   });
 
+  it('supports username-only identifiers in the login form (merged PR #2)', () => {
+    const emailField = loginSrc.match(/id="email"[\s\S]*?\/>/)![0];
+    expect(emailField).toMatch(/type="text"/);
+    expect(emailField).toContain('placeholder="zayd12345"');
+    expect(loginSrc).toContain('اسم المستخدم أو البريد الإلكتروني');
+    const resetField = loginSrc.match(/id="resetEmail"[\s\S]*?\/>/)![0];
+    expect(resetField).toMatch(/type="text"/);
+    expect(resetField).toContain('zayd12345');
+  });
+
   it('keeps reset dialog controls as type=button (merged PR #2 — avoid login form submit)', () => {
     const resetBlock = loginSrc.slice(loginSrc.indexOf('<Dialog open={isResetOpen}'));
     expect(resetBlock).toMatch(/DialogTrigger[\s\S]*type="button"/);

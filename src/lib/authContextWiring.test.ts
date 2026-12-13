@@ -21,4 +21,8 @@ describe('AuthContext wiring (bootstrap + staff/roles merge)', () => {
     expect(authSrc).toContain('deriveAuthRoleFlags');
     expect(authSrc).toMatch(/deriveAuthRoleFlags\(staffMember\?\.appRole\)/);
   });
+
+  it('clears staffMember when staff/roles fetch fails (no stale elevated permissions)', () => {
+    expect(authSrc).toMatch(/catch \(error\) \{[\s\S]*setStaffMember\(null\)/);
+  });
 });

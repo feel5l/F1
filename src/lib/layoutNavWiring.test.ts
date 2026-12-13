@@ -22,6 +22,11 @@ describe('Layout navigation wiring (roleAccess + route parity)', () => {
     }
   });
 
+  it('signs out via Firebase auth and returns to login', () => {
+    expect(layoutSrc).toMatch(/await auth\.signOut\(\)/);
+    expect(layoutSrc).toMatch(/navigate\('\/login'\)/);
+  });
+
   it('restricts classes admin route to ADMIN only in nav config', () => {
     const classesNav = layoutSrc.match(
       /\{ name: 'إدارة الفصول'[\s\S]*?roles: \[([^\]]+)\] \}/
