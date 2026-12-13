@@ -56,6 +56,19 @@ describe('Firestore rules ↔ client data contracts', () => {
     expect(session.teacherEmail).toContain('@');
   });
 
+  it('attendance log writes include isValidLog fields (classId + teacherEmail)', () => {
+    const logBlock = attendanceSrc.match(
+      /addDoc\(collection\(db,\s*'attendanceLogs'\),\s*\{([\s\S]*?)\}\)/
+    );
+    expect(logBlock).not.toBeNull();
+    const body = logBlock![1];
+    for (const field of ['studentId', 'sessionId', 'classId', 'teacherEmail', 'status', 'timestamp']) {
+      expect(body).toContain(field);
+    }
+    expect(rulesSrc).toMatch(/function isValidLog\(data\)[\s\S]*isValidId\(data\.classId\)/);
+    expect(rulesSrc).toMatch(/data\.teacherEmail is string/);
+  });
+
   it('imported student documents satisfy isValidStudent required fields', () => {
     const row = parseStudentImportRow(['طلال', 'ولي', '0500000000', 'p@x.com'])!;
     const doc = buildImportedStudentDocument(row, 'class-x', 'الصف 1أ');
