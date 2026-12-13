@@ -23,6 +23,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Label } from '@/components/ui/label';
+import { sortClassesByArabicName } from '../lib/classAccess';
 
 export default function Classes() {
   const [classes, setClasses] = useState<Class[]>([]);
@@ -35,8 +36,9 @@ export default function Classes() {
     setLoading(true);
     try {
       const classSnap = await getDocs(collection(db, 'classes'));
-      const list = classSnap.docs.map(doc => ({ id: doc.id, ...doc.data() } as Class));
-      list.sort((a, b) => a.name.localeCompare(b.name, 'ar'));
+      const list = sortClassesByArabicName(
+        classSnap.docs.map((doc) => ({ id: doc.id, ...doc.data() } as Class))
+      );
       setClasses(list);
 
       const staffSnap = await getDocs(query(collection(db, 'staff'), orderBy('fullName')));
