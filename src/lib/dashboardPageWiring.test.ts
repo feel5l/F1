@@ -14,17 +14,16 @@ describe('Dashboard page wiring (KPI helpers + teacher scoping)', () => {
     expect(dashboardSrc).toMatch(/attendanceRate:\s*kpis\.attendanceRate/);
   });
 
-  it('scopes total students by role via canViewAllClasses', () => {
+  it('scopes total students by role via canViewAllClasses and Firestore in-chunks', () => {
     expect(dashboardSrc).toContain('canViewAllClasses');
     expect(dashboardSrc).toMatch(/where\('teacherEmail',\s*'==',\s*user\?\.email\)/);
-    expect(dashboardSrc).toMatch(/where\('classId',\s*'in',\s*classIds\)/);
+    expect(dashboardSrc).toContain('chunkForFirestoreIn');
+    expect(dashboardSrc).toMatch(/where\('classId',\s*'in',\s*chunk\)/);
   });
 
   it('scopes today logs for teachers via shouldScopeAttendanceLogsByTeacherEmail', () => {
     expect(dashboardSrc).toContain('shouldScopeAttendanceLogsByTeacherEmail');
-    expect(dashboardSrc).toMatch(
-      /if \(shouldScopeAttendanceLogsByTeacherEmail\(isAdmin,\s*staffMember\?\.appRole\) && user\?\.email\)/
-    );
+    expect(dashboardSrc).toMatch(/if \(scopeLogsByTeacher && user\?\.email\)/);
     expect(dashboardSrc).toMatch(/where\('teacherEmail',\s*'==',\s*user\.email\)/);
   });
 });

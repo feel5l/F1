@@ -19,7 +19,10 @@ describe('Attendance page wiring (class scope + submit pipeline + Firestore erro
 
   it('gates submit and builds session/logs through shared helpers', () => {
     expect(attendanceSrc).toContain('canSubmitAttendanceSession');
-    expect(attendanceSrc).toMatch(/if \(!canSubmitAttendanceSession\(selectedClass,\s*subject,\s*user\?\.email\)\)/);
+    expect(attendanceSrc).toMatch(
+      /if \(!canSubmitAttendanceSession\(selectedClass,\s*subject,\s*user\?\.email,\s*students\.length\)\)/
+    );
+    expect(attendanceSrc).toContain('buildAttendanceLogPayloads');
     expect(attendanceSrc).toContain('buildAttendanceSessionFields');
     expect(attendanceSrc).toMatch(/\.\.\.buildAttendanceSessionFields\(subject,\s*period,\s*selectedClass,\s*user\.email\)/);
     expect(attendanceSrc).toContain('countAttendanceStatuses');

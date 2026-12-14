@@ -26,4 +26,9 @@ describe('Reports page wiring (KPI date filter + CSV export)', () => {
     expect(reportsSrc).toContain('shouldScopeAttendanceLogsByTeacherEmail');
     expect(reportsSrc).toMatch(/where\('teacherEmail',\s*'==',\s*user\.email\)/);
   });
+
+  it('aggregates chart trend buckets via aggregateReportsTrendByDay', () => {
+    expect(reportsSrc).toContain('aggregateReportsTrendByDay');
+    expect(reportsSrc).toMatch(/aggregateReportsTrendByDay\(logs\)/);
+  });
 });

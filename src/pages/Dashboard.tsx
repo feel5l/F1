@@ -6,6 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Users, UserMinus, Clock, CheckCircle2 } from 'lucide-react';
 import { Student, AttendanceLog } from '../types';
 import { buildDashboardAttendanceKpisFromLogs } from '../lib/attendanceStats';
+import { chunkForFirestoreIn } from '../lib/firestoreInQuery';
 import { canViewAllClasses, shouldScopeAttendanceLogsByTeacherEmail } from '../lib/roleAccess';
 
 export default function Dashboard() {
@@ -27,8 +28,14 @@ export default function Dashboard() {
         const todayTS = Timestamp.fromDate(today);
 
         // 1. Total Students
-        let totalStudents = 0;
         const canViewAll = canViewAllClasses(isAdmin, staffMember?.appRole);
+        const scopeLogsByTeacher = shouldScopeAttendanceLogsByTeacherEmail(
+          isAdmin,
+          staffMember?.appRole
+        );
+
+        // 1. Total Students
+        let totalStudents = 0;
         if (canViewAll) {
           const studentsSnap = await getDocs(collection(db, 'students'));
           totalStudents = studentsSnap.size;
@@ -38,8 +45,15 @@ export default function Dashboard() {
           const classIds = classesSnap.docs.map(doc => doc.id);
           
           if (classIds.length > 0) {
-            const studentsSnap = await getDocs(query(collection(db, 'students'), where('classId', 'in', classIds)));
-            totalStudents = studentsSnap.size;
+            const chunks = chunkForFirestoreIn(classIds);
+            let scopedTotal = 0;
+            for (const chunk of chunks) {
+              const studentsSnap = await getDocs(
+                query(collection(db, 'students'), where('classId', 'in', chunk))
+              );
+              scopedTotal += studentsSnap.size;
+            }
+            totalStudents = scopedTotal;
           } else {
             totalStudents = 0;
           }
@@ -47,7 +61,7 @@ export default function Dashboard() {
 
         // 2. Logs for today
         let queryConstraints = [where('timestamp', '>=', todayTS)];
-        if (shouldScopeAttendanceLogsByTeacherEmail(isAdmin, staffMember?.appRole) && user?.email) {
+        if (scopeLogsByTeacher && user?.email) {
           queryConstraints.push(where('teacherEmail', '==', user.email));
         }
 

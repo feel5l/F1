@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, it, expect } from 'vitest';
+import { buildAttendanceLogPayloads } from './attendanceLogBatch';
 import { buildAttendanceSessionFields } from './attendanceSession';
 import { buildImportedStudentDocument, parseStudentImportRow } from './studentImport';
 
@@ -79,20 +80,25 @@ describe('Firestore rules ↔ client data contracts', () => {
   });
 
   it('attendance log rows include every field enforced by isValidLog', () => {
-    const logBlock = attendanceSrc.match(/addDoc\(collection\(db,\s*'attendanceLogs'\),\s*\{([\s\S]*?)\}\)/);
-    expect(logBlock).not.toBeNull();
-    const logBody = logBlock![1];
+    expect(attendanceSrc).toContain('buildAttendanceLogPayloads');
+    const payloads = buildAttendanceLogPayloads(
+      { st1: { status: 'حاضر', note: '' } },
+      'session-1',
+      'class-1',
+      'teacher@ghiabi.com'
+    );
+    expect(payloads).toHaveLength(1);
     const requiredKeys = [
       'studentId',
       'sessionId',
       'classId',
       'teacherEmail',
       'status',
-      'timestamp',
     ] as const;
     for (const key of requiredKeys) {
-      expect(logBody).toContain(key);
+      expect(payloads[0]).toHaveProperty(key);
     }
+    expect(attendanceSrc).toMatch(/timestamp:\s*serverTimestamp\(\)/);
     expect(rulesSrc).toMatch(/function isValidLog\(data\)[\s\S]*isValidId\(data\.studentId\)/);
     expect(rulesSrc).toMatch(/data\.status in \['حاضر', 'غائب', 'متأخر', 'بعذر'\]/);
     expect(rulesSrc).toMatch(/isValidId\(data\.classId\)/);

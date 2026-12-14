@@ -31,6 +31,7 @@ import { formatCsvRow } from '../lib/csvExport';
 import { canViewAllClasses, shouldScopeAttendanceLogsByTeacherEmail } from '../lib/roleAccess';
 import { filterClassesForUser } from '../lib/classAccess';
 import { filterAttendanceLogsByDateRange } from '../lib/reportsLogDateRange';
+import { aggregateReportsTrendByDay } from '../lib/reportsTrend';
 import { Download, Calendar as CalendarIcon, Filter, Search, Loader2 } from 'lucide-react';
 
 const STATUS_COLORS: Record<AttendanceStatus, string> = {
@@ -137,18 +138,18 @@ export default function Reports() {
 
   // Chart Data: Trends by Date
   const trendData = React.useMemo(() => {
-    const daily: Record<string, { date: string; dateObj: Date; حاضر: number; غائب: number; متأخر: number; بعذر: number }> = {};
-    
-    logs.forEach(log => {
-      const d = log.timestamp.toDate();
-      const key = format(d, 'yyyy-MM-dd');
-      if (!daily[key]) {
-        daily[key] = { date: format(d, 'MMM d', { locale: ar }), dateObj: d, حاضر: 0, غائب: 0, متأخر: 0, بعذر: 0 };
-      }
-      daily[key][log.status]++;
+    return aggregateReportsTrendByDay(logs).map((point) => {
+      const [year, month, day] = point.dateKey.split('-').map(Number);
+      const dateObj = new Date(year, month - 1, day);
+      return {
+        date: format(dateObj, 'MMM d', { locale: ar }),
+        dateObj,
+        حاضر: point.حاضر,
+        غائب: point.غائب,
+        متأخر: point.متأخر,
+        بعذر: point.بعذر,
+      };
     });
-
-    return Object.values(daily).sort((a, b) => a.dateObj.getTime() - b.dateObj.getTime());
   }, [logs]);
 
   const pieData = [

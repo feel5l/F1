@@ -14,6 +14,7 @@ import { Class, Student, AttendanceStatus } from '../types';
 import { canViewAllClasses } from '../lib/roleAccess';
 import { filterClassesForUser } from '../lib/classAccess';
 import { countAttendanceStatuses } from '../lib/attendanceStats';
+import { buildAttendanceLogPayloads } from '../lib/attendanceLogBatch';
 import { canSubmitAttendanceSession } from '../lib/attendanceSubmit';
 import { buildDefaultAttendanceMap } from '../lib/attendanceInit';
 import { buildAttendanceSessionFields } from '../lib/attendanceSession';
@@ -70,7 +71,7 @@ export default function Attendance() {
   };
 
   const submitAttendance = async () => {
-    if (!canSubmitAttendanceSession(selectedClass, subject, user?.email)) {
+    if (!canSubmitAttendanceSession(selectedClass, subject, user?.email, students.length)) {
       toast.error('يرجى ملء كافة البيانات');
       return;
     }
@@ -84,19 +85,18 @@ export default function Attendance() {
       };
       const sessionRef = await addDoc(collection(db, 'sessions'), sessionData);
 
-      // 2. Create logs
-      const logPromises = Object.entries(attendance).map(([studentId, d]) => {
-        const data = d as { status: AttendanceStatus; note: string };
-        return addDoc(collection(db, 'attendanceLogs'), {
-          studentId,
-          sessionId: sessionRef.id,
-          classId: selectedClass,
-          teacherEmail: user.email,
-          status: data.status,
-          note: data.note,
+      const logPayloads = buildAttendanceLogPayloads(
+        attendance,
+        sessionRef.id,
+        selectedClass,
+        user.email
+      );
+      const logPromises = logPayloads.map((payload) =>
+        addDoc(collection(db, 'attendanceLogs'), {
+          ...payload,
           timestamp: serverTimestamp(),
-        });
-      });
+        })
+      );
 
       await Promise.all(logPromises);
       toast.success('تم تسجيل التحضير بنجاح');
