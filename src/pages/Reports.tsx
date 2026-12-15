@@ -26,6 +26,8 @@ import {
   Pie
 } from 'recharts';
 import { AttendanceLog, Class, Student, AttendanceStatus } from '../types';
+import { filterClassesForTeacher } from '../lib/roles';
+import { computeReportsAttendanceRate } from '../lib/attendanceStats';
 import { Download, Calendar as CalendarIcon, Filter, Search, Loader2 } from 'lucide-react';
 
 const STATUS_COLORS: Record<AttendanceStatus, string> = {
@@ -60,11 +62,9 @@ export default function Reports() {
         const classSnap = await getDocs(collection(db, 'classes'));
         const classList = classSnap.docs.map(doc => ({ id: doc.id, ...doc.data() } as Class));
         
-        if (isAdmin) {
-          setClasses(classList);
-        } else {
-          setClasses(classList.filter(c => c.teacherEmail === user?.email));
-        }
+        setClasses(
+          filterClassesForTeacher(classList, user?.email, isAdmin)
+        );
       } catch (err) {
         console.error(err);
       }
@@ -131,9 +131,9 @@ export default function Reports() {
       const absent = logsData.filter(l => l.status === 'غائب').length;
       const late = logsData.filter(l => l.status === 'متأخر').length;
       const excused = logsData.filter(l => l.status === 'بعذر').length;
-      const rate = total > 0 ? ((present + late + excused) / total) * 100 : 0;
+      const rate = computeReportsAttendanceRate(total, present, late, excused);
 
-      setStats({ total, present, absent, late, excused, rate: Math.round(rate) });
+      setStats({ total, present, absent, late, excused, rate });
 
     } catch (err) {
       console.error(err);

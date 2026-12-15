@@ -14,6 +14,7 @@ import {
   Menu,
 } from 'lucide-react';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
+import { filterNavItemsForRole, getRoleLabel, resolveNavRole } from '../lib/navAccess';
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -29,6 +30,8 @@ export default function Layout({ children }: LayoutProps) {
     navigate('/login');
   };
 
+  const currentRole = resolveNavRole(staffMember?.appRole, isAdmin);
+
   const navItems = [
     { name: 'لوحة التحكم', path: '/', icon: LayoutDashboard, roles: ['ADMIN', 'TEACHER', 'TEACHER_LEADER', 'ATTENDANCE_OFFICER', 'SUPERVISOR'] },
     { name: 'إدارة الطلاب', path: '/students', icon: Users, roles: ['ADMIN', 'TEACHER_LEADER'] },
@@ -39,22 +42,8 @@ export default function Layout({ children }: LayoutProps) {
     { name: 'التقارير', path: '/reports', icon: BarChart3, roles: ['ADMIN', 'SUPERVISOR', 'TEACHER_LEADER'] },
   ];
 
-  const currentRole = staffMember?.appRole || (isAdmin ? 'ADMIN' : 'TEACHER');
-
-  const visibleNavItems = navItems.filter(item => 
-    item.roles.includes(currentRole as any)
-  );
-
-  const getRoleLabel = (role: string) => {
-    switch (role) {
-      case 'ADMIN': return 'مدير نظام';
-      case 'TEACHER': return 'معلم';
-      case 'TEACHER_LEADER': return 'رائد نشاط / رئيس قسم';
-      case 'ATTENDANCE_OFFICER': return 'مسؤول غياب';
-      case 'SUPERVISOR': return 'مشرف';
-      default: return 'موظف';
-    }
-  };
+  const allowedPaths = new Set(filterNavItemsForRole(currentRole).map((item) => item.path));
+  const visibleNavItems = navItems.filter((item) => allowedPaths.has(item.path));
 
   const SidebarContent = () => (
     <div className="flex flex-col h-full py-4 px-3">
