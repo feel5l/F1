@@ -33,6 +33,17 @@ describe('Login page auth wiring (Google + school email + password reset)', () =
     expect(loginSrc).toMatch(/if \(!canRequestPasswordReset\(resetEmail\)\)/);
   });
 
+  it('does not set reset loading state when validation fails (merged PR #2)', () => {
+    const handler = loginSrc.slice(
+      loginSrc.indexOf('const handleResetPassword'),
+      loginSrc.indexOf('return (', loginSrc.indexOf('const handleResetPassword'))
+    );
+    expect(handler).toMatch(/if \(!canRequestPasswordReset\(resetEmail\)\)[\s\S]*return;/);
+    const validationReturn = handler.indexOf('return;');
+    const loadingSet = handler.indexOf('setResetLoading(true)');
+    expect(loadingSet).toBeGreaterThan(validationReturn);
+  });
+
   it('keeps reset dialog controls as type=button (merged PR #2 — avoid login form submit)', () => {
     const resetBlock = loginSrc.slice(loginSrc.indexOf('<Dialog open={isResetOpen}'));
     expect(resetBlock).toMatch(/DialogTrigger[\s\S]*type="button"/);

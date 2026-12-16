@@ -51,6 +51,7 @@ describe('Firestore rules ↔ client data contracts', () => {
     const session = buildAttendanceSessionFields('لغتي', '6', 'class-1', 'teacher@ghiabi.com');
     expect(session.period).toBeGreaterThanOrEqual(1);
     expect(session.period).toBeLessThanOrEqual(10);
+    expect(buildAttendanceSessionFields('لغتي', '99', 'class-1', 'teacher@ghiabi.com').period).toBe(10);
     expect(session.subject.length).toBeGreaterThan(0);
     expect(session.classId).toBe('class-1');
     expect(session.teacherEmail).toContain('@');
