@@ -17,4 +17,10 @@ describe('vite/CI security wiring (merged PR #1 — no client secret injection)'
     expect(ciSrc).not.toMatch(/GEMINI_API_KEY/);
     expect(ciSrc).not.toMatch(/secrets\./);
   });
+
+  it('runs lint and unit tests in CI (merged testing framework — prevents silent test removal)', () => {
+    expect(ciSrc).toMatch(/npm run lint/);
+    expect(ciSrc).toMatch(/npm test/);
+    expect(ciSrc).toContain('npm ci');
+  });
 });
