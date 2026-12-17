@@ -11,6 +11,15 @@ describe('Attendance page wiring (class scope + submit pipeline + Firestore erro
     expect(attendanceSrc).toMatch(/filterClassesForUser\(list,\s*canViewAll,\s*user\?\.email\)/);
   });
 
+  it('re-fetches classes when staff appRole resolves after login (useEffect deps)', () => {
+    const fetchEffect = attendanceSrc.slice(
+      attendanceSrc.indexOf('useEffect(() => {'),
+      attendanceSrc.indexOf('}, [user, isAdmin, staffMember?.appRole]);')
+    );
+    expect(attendanceSrc).toContain('}, [user, isAdmin, staffMember?.appRole]);');
+    expect(fetchEffect).toContain('canViewAllClasses(isAdmin, staffMember?.appRole)');
+  });
+
   it('loads only active students for the selected class', () => {
     expect(attendanceSrc).toMatch(/where\('classId',\s*'==',\s*selectedClass\)/);
     expect(attendanceSrc).toMatch(/where\('isActive',\s*'==',\s*true\)/);

@@ -1,5 +1,20 @@
 import { describe, it, expect } from 'vitest';
-import { shouldFallbackToGoogleRedirect } from './googleAuth';
+import {
+  GOOGLE_POPUP_FALLBACK_ERROR_CODES,
+  shouldFallbackToGoogleRedirect,
+} from './googleAuth';
+
+describe('GOOGLE_POPUP_FALLBACK_ERROR_CODES', () => {
+  it('lists only Firebase popup errors that should trigger redirect fallback (merged PR #3)', () => {
+    expect(GOOGLE_POPUP_FALLBACK_ERROR_CODES).toEqual([
+      'auth/popup-blocked',
+      'auth/popup-closed-by-user',
+    ]);
+    for (const code of GOOGLE_POPUP_FALLBACK_ERROR_CODES) {
+      expect(shouldFallbackToGoogleRedirect(code)).toBe(true);
+    }
+  });
+});
 
 describe('shouldFallbackToGoogleRedirect', () => {
   it('returns true for popup blocked or closed by user', () => {

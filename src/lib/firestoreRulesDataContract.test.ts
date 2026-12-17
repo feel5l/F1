@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, it, expect } from 'vitest';
 import { buildAttendanceSessionFields } from './attendanceSession';
+import { MAX_ATTENDANCE_PERIOD } from './attendancePeriod';
 import { buildImportedStudentDocument, parseStudentImportRow } from './studentImport';
 
 const rulesSrc = readFileSync(resolve(__dirname, '../../firestore.rules'), 'utf8');
@@ -47,11 +48,18 @@ describe('Firestore rules ↔ client data contracts', () => {
     }
   });
 
+  it('keeps MAX_ATTENDANCE_PERIOD aligned with Firestore isValidSession bounds', () => {
+    expect(rulesSrc).toMatch(/data\.period >= 1 && data\.period <= 10/);
+    expect(MAX_ATTENDANCE_PERIOD).toBe(10);
+  });
+
   it('buildAttendanceSessionFields produces periods accepted by isValidSession', () => {
     const session = buildAttendanceSessionFields('لغتي', '6', 'class-1', 'teacher@ghiabi.com');
     expect(session.period).toBeGreaterThanOrEqual(1);
-    expect(session.period).toBeLessThanOrEqual(10);
-    expect(buildAttendanceSessionFields('لغتي', '99', 'class-1', 'teacher@ghiabi.com').period).toBe(10);
+    expect(session.period).toBeLessThanOrEqual(MAX_ATTENDANCE_PERIOD);
+    expect(buildAttendanceSessionFields('لغتي', '99', 'class-1', 'teacher@ghiabi.com').period).toBe(
+      MAX_ATTENDANCE_PERIOD
+    );
     expect(session.subject.length).toBeGreaterThan(0);
     expect(session.classId).toBe('class-1');
     expect(session.teacherEmail).toContain('@');
