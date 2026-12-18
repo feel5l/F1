@@ -33,4 +33,10 @@ describe('Login page ↔ e2e smoke_test.py selectors (merged cbfa307)', () => {
     expect(resetBlock).toMatch(/type="button"/);
     expect(smokeSrc).toContain('reset_dialog_');
   });
+
+  it('fails the smoke run when browser console or page errors are detected (merged PR #3)', () => {
+    expect(smokeSrc).toMatch(/console_errors/);
+    expect(smokeSrc).toMatch(/page_errors/);
+    expect(smokeSrc).toMatch(/if page_errors or console_errors:[\s\S]*return 2/);
+  });
 });

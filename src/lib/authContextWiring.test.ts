@@ -21,4 +21,9 @@ describe('AuthContext wiring (bootstrap + staff/roles merge)', () => {
     expect(authSrc).toContain('deriveAuthRoleFlags');
     expect(authSrc).toMatch(/deriveAuthRoleFlags\(staffMember\?\.appRole\)/);
   });
+
+  it('does not render children until onAuthStateChanged finishes (avoids protected-route flash)', () => {
+    expect(authSrc).toMatch(/\{!loading && children\}/);
+    expect(authSrc).toMatch(/setLoading\(false\)/);
+  });
 });

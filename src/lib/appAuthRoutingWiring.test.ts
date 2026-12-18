@@ -20,4 +20,9 @@ describe('App auth routing ↔ e2e smoke (unauthenticated redirects)', () => {
     expect(smokeSrc).toMatch(/expect\("\/login" in page\.url/);
     expect(appSrc).toContain('<Route path="/" element={<Dashboard />} />');
   });
+
+  it('returns null while auth is loading (pairs with AuthProvider gate)', () => {
+    expect(appSrc).toMatch(/const \{ user, loading \} = useAuth\(\)/);
+    expect(appSrc).toMatch(/if \(loading\) return null/);
+  });
 });

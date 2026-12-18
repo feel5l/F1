@@ -44,6 +44,15 @@ describe('Login page auth wiring (Google + school email + password reset)', () =
     expect(loadingSet).toBeGreaterThan(validationReturn);
   });
 
+  it('keeps Google OAuth control outside email/password form (merged f4d9c76)', () => {
+    const googleIdx = loginSrc.indexOf('onClick={handleGoogleLogin}');
+    const formIdx = loginSrc.indexOf('<form onSubmit={handleLogin}');
+    expect(googleIdx).toBeGreaterThan(-1);
+    expect(formIdx).toBeGreaterThan(googleIdx);
+    const between = loginSrc.slice(googleIdx, formIdx);
+    expect(between).not.toContain('<form');
+  });
+
   it('keeps reset dialog controls as type=button (merged PR #2 — avoid login form submit)', () => {
     const resetBlock = loginSrc.slice(loginSrc.indexOf('<Dialog open={isResetOpen}'));
     expect(resetBlock).toMatch(/DialogTrigger[\s\S]*type="button"/);

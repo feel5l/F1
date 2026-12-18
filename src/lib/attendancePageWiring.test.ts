@@ -39,4 +39,15 @@ describe('Attendance page wiring (class scope + submit pipeline + Firestore erro
       /handleFirestoreError\(error,\s*OperationType\.WRITE,\s*'attendanceLogs'\)/
     );
   });
+
+  it('clears class and subject after successful submit (prevents accidental double session writes)', () => {
+    const submitBlock = attendanceSrc.slice(
+      attendanceSrc.indexOf('const submitAttendance'),
+      attendanceSrc.indexOf('const attendanceList')
+    );
+    expect(submitBlock).toMatch(/toast\.success\('تم تسجيل التحضير بنجاح'\)/);
+    const successIdx = submitBlock.indexOf("toast.success('تم تسجيل التحضير بنجاح')");
+    expect(submitBlock.indexOf('setSelectedClass', successIdx)).toBeGreaterThan(successIdx);
+    expect(submitBlock.indexOf('setSubject', successIdx)).toBeGreaterThan(successIdx);
+  });
 });
