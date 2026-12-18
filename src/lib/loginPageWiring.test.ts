@@ -29,6 +29,31 @@ describe('Login page auth wiring (Google + school email + password reset)', () =
     expect(loginSrc).toContain('getRedirectResult');
   });
 
+  it('completes Google redirect sign-in via getRedirectResult and navigates home', () => {
+    const redirectEffect = loginSrc.slice(
+      loginSrc.indexOf('getRedirectResult(auth)'),
+      loginSrc.indexOf('}, [navigate]);')
+    );
+    expect(redirectEffect).toMatch(/if \(!result\?\.user\) return/);
+    expect(redirectEffect).toContain("toast.success('تم تسجيل الدخول بنجاح')");
+    expect(redirectEffect).toMatch(/navigate\('\/'\)/);
+    expect(redirectEffect).toMatch(/toast\.error\('خطأ في تسجيل الدخول:/);
+  });
+
+  it('uses shouldFallbackToGoogleRedirect(error?.code) and exits before generic OAuth error toast', () => {
+    const googleHandler = loginSrc.slice(
+      loginSrc.indexOf('const handleGoogleLogin'),
+      loginSrc.indexOf('const handleLogin')
+    );
+    expect(googleHandler).toMatch(/shouldFallbackToGoogleRedirect\(error\?\.code\)/);
+    const fallbackIdx = googleHandler.indexOf('shouldFallbackToGoogleRedirect');
+    const redirectIdx = googleHandler.indexOf('signInWithRedirect');
+    const returnIdx = googleHandler.indexOf('return;', redirectIdx);
+    const errorToastIdx = googleHandler.indexOf("toast.error('خطأ في تسجيل الدخول:");
+    expect(returnIdx).toBeGreaterThan(redirectIdx);
+    expect(returnIdx).toBeLessThan(errorToastIdx);
+  });
+
   it('does not send password reset before validation passes', () => {
     expect(loginSrc).toMatch(/if \(!canRequestPasswordReset\(resetEmail\)\)/);
   });
