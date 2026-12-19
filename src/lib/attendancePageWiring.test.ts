@@ -34,6 +34,22 @@ describe('Attendance page wiring (class scope + submit pipeline + Firestore erro
     expect(attendanceSrc).toContain('countAttendanceStatuses');
   });
 
+  it('parses period through buildAttendanceSessionFields (no parseInt regression)', () => {
+    expect(attendanceSrc).not.toMatch(/parseInt\(period\)/);
+    expect(attendanceSrc).toMatch(
+      /buildAttendanceSessionFields\(subject,\s*period,\s*selectedClass,\s*user\.email\)/
+    );
+  });
+
+  it('uses the same teacherEmail on session and logs (Firestore create rules for teachers)', () => {
+    const submitBlock = attendanceSrc.slice(
+      attendanceSrc.indexOf('const submitAttendance'),
+      attendanceSrc.indexOf('const attendanceList')
+    );
+    expect(submitBlock).toMatch(/buildAttendanceSessionFields\([\s\S]*user\.email/);
+    expect(submitBlock).toMatch(/teacherEmail:\s*user\.email/);
+  });
+
   it('routes attendance write failures through handleFirestoreError', () => {
     expect(attendanceSrc).toMatch(
       /handleFirestoreError\(error,\s*OperationType\.WRITE,\s*'attendanceLogs'\)/

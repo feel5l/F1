@@ -16,4 +16,11 @@ describe('buildAttendanceSessionFields', () => {
   it('uses default period fallback when selection is invalid', () => {
     expect(buildAttendanceSessionFields('لغتي', '', 'c', 't@x.com', 2).period).toBe(2);
   });
+
+  it('passes teacherEmail through unchanged for session/log Firestore create parity', () => {
+    const teacherEmail = 'teacher@ghiabi.com';
+    const atPeriodMax = buildAttendanceSessionFields('علوم', '10', 'class-9', teacherEmail);
+    expect(atPeriodMax.teacherEmail).toBe(teacherEmail);
+    expect(atPeriodMax.period).toBe(10);
+  });
 });

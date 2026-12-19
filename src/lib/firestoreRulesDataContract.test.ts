@@ -65,6 +65,27 @@ describe('Firestore rules ↔ client data contracts', () => {
     expect(session.teacherEmail).toContain('@');
   });
 
+  it('requires matching teacherEmail on session/log create for teachers (Firestore ↔ Attendance submit)', () => {
+    const sessionsBlock = rulesSrc.slice(
+      rulesSrc.indexOf('match /sessions/{sessionId}'),
+      rulesSrc.indexOf('match /attendanceLogs/{logId}')
+    );
+    const logsBlock = rulesSrc.slice(
+      rulesSrc.indexOf('match /attendanceLogs/{logId}'),
+      rulesSrc.indexOf('match /staff/{staffId}')
+    );
+    expect(sessionsBlock).toMatch(
+      /allow create:[\s\S]*incoming\(\)\.teacherEmail == request\.auth\.token\.email/
+    );
+    expect(logsBlock).toMatch(
+      /allow create:[\s\S]*incoming\(\)\.teacherEmail == request\.auth\.token\.email/
+    );
+    expect(attendanceSrc).toMatch(
+      /buildAttendanceSessionFields\(subject,\s*period,\s*selectedClass,\s*user\.email\)/
+    );
+    expect(attendanceSrc).toMatch(/teacherEmail:\s*user\.email/);
+  });
+
   it('attendance log writes include isValidLog fields (classId + teacherEmail)', () => {
     const logBlock = attendanceSrc.match(
       /addDoc\(collection\(db,\s*'attendanceLogs'\),\s*\{([\s\S]*?)\}\)/
