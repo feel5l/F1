@@ -17,6 +17,15 @@ describe('Students page wiring (import/export + Firestore errors)', () => {
     expect(studentsSrc).toContain('csvImportStartIndex');
   });
 
+  it('requires a target class before CSV import and wires imported rows to that class', () => {
+    expect(studentsSrc).toMatch(/if \(!file \|\| !importClassId\)/);
+    expect(studentsSrc).toMatch(/if \(!importClassId\) toast\.error\('يرجى اختيار الفصل أولاً'\)/);
+    expect(studentsSrc).toMatch(
+      /buildImportedStudentDocument\(parsed,\s*importClassId,\s*selectedClass\?\.name \|\| ''\)/
+    );
+    expect(studentsSrc).toMatch(/disabled=\{!importClassId \|\| importLoading\}/);
+  });
+
   it('routes student write/delete failures through handleFirestoreError', () => {
     expect(studentsSrc).toMatch(
       /handleFirestoreError\(err,\s*OperationType\.WRITE,\s*'students'\)/

@@ -26,4 +26,16 @@ describe('AuthContext wiring (bootstrap + staff/roles merge)', () => {
     expect(authSrc).toMatch(/\{!loading && children\}/);
     expect(authSrc).toMatch(/setLoading\(false\)/);
   });
+
+  it('clears staffMember when the Firebase user is signed out or has no email', () => {
+    expect(authSrc).toMatch(/if \(authUser && authUser\.email\)/);
+    const elseBranch = authSrc.slice(authSrc.indexOf('} else {'), authSrc.indexOf('setLoading(false)'));
+    expect(elseBranch).toMatch(/setStaffMember\(null\)/);
+  });
+
+  it('drops staffMember on staff/roles fetch failure instead of keeping a stale role', () => {
+    const tryBlock = authSrc.slice(authSrc.indexOf('try {'), authSrc.indexOf('} catch (error)'));
+    expect(tryBlock).toContain("where('email', '==', authUser.email)");
+    expect(authSrc).toMatch(/catch \(error\)[\s\S]*setStaffMember\(null\)/);
+  });
 });

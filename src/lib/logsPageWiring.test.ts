@@ -10,6 +10,13 @@ describe('Logs page wiring (RBAC scoping + WhatsApp guardians)', () => {
     expect(logsSrc).toMatch(/where\('teacherEmail',\s*'==',\s*user\?\.email\)/);
   });
 
+  it('re-scopes the Firestore query when staff appRole resolves after login', () => {
+    expect(logsSrc).toMatch(
+      /shouldScopeAttendanceLogsByTeacherEmail\(isAdmin,\s*staffMember\?\.appRole\)/
+    );
+    expect(logsSrc).toContain('}, [user?.email, isAdmin, staffMember?.appRole]);');
+  });
+
   it('builds WhatsApp links through guardian helpers (not inline wa.me strings)', () => {
     expect(logsSrc).toContain('hasGuardianPhone');
     expect(logsSrc).toContain('sanitizeGuardianPhone');

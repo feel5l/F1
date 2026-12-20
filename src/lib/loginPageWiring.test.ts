@@ -82,6 +82,16 @@ describe('Login page auth wiring (Google + school email + password reset)', () =
     expect(loginSrc).not.toMatch(/id="email"[\s\S]*type="email"/);
   });
 
+  it('closes the reset dialog after a successful password-reset email send', () => {
+    const handler = loginSrc.slice(
+      loginSrc.indexOf('const handleResetPassword'),
+      loginSrc.indexOf('return (', loginSrc.indexOf('const handleResetPassword'))
+    );
+    expect(handler).toMatch(
+      /toast\.success\('تم إرسال رابط إعادة تعيين كلمة المرور إلى بريدك الإلكتروني'\)[\s\S]*setIsResetOpen\(false\)/
+    );
+  });
+
   it('keeps reset dialog controls as type=button (merged PR #2 — avoid login form submit)', () => {
     const resetBlock = loginSrc.slice(loginSrc.indexOf('<Dialog open={isResetOpen}'));
     expect(resetBlock).toMatch(/DialogTrigger[\s\S]*type="button"/);

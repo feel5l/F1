@@ -26,6 +26,17 @@ describe('Attendance page wiring (class scope + submit pipeline + Firestore erro
     expect(attendanceSrc).toContain('buildDefaultAttendanceMap');
   });
 
+  it('does not enter loading state when submit validation fails early', () => {
+    const submitBlock = attendanceSrc.slice(
+      attendanceSrc.indexOf('const submitAttendance'),
+      attendanceSrc.indexOf('const attendanceList')
+    );
+    const validationToast = submitBlock.indexOf("toast.error('يرجى ملء كافة البيانات')");
+    const loadingTrue = submitBlock.indexOf('setLoading(true)');
+    expect(validationToast).toBeGreaterThan(-1);
+    expect(loadingTrue).toBeGreaterThan(validationToast);
+  });
+
   it('gates submit and builds session/logs through shared helpers', () => {
     expect(attendanceSrc).toContain('canSubmitAttendanceSession');
     expect(attendanceSrc).toMatch(/if \(!canSubmitAttendanceSession\(selectedClass,\s*subject,\s*user\?\.email\)\)/);
