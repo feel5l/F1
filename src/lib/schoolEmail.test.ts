@@ -27,6 +27,11 @@ describe('normalizeSchoolEmail', () => {
     expect(normalizeSchoolEmail('   ')).toBe('');
   });
 
+  it('does not append domain when @ is present even for minimal identifiers', () => {
+    expect(normalizeSchoolEmail('@')).toBe('@');
+    expect(canRequestPasswordReset('@')).toBe(true);
+  });
+
   it('does not append domain when @ is already present (plus-address and subdomains)', () => {
     expect(normalizeSchoolEmail('user+tag@ghiabi.com')).toBe('user+tag@ghiabi.com');
     expect(normalizeSchoolEmail('teacher@other-school.edu')).toBe('teacher@other-school.edu');

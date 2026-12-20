@@ -29,6 +29,19 @@ describe('Layout navigation wiring (roleAccess + route parity)', () => {
     expect(classesNav).not.toBeNull();
     expect(classesNav![1]).toBe("'ADMIN'");
   });
+
+  it('uses Base UI SheetTrigger render prop for mobile nav (merged password-reset layout work)', () => {
+    expect(layoutSrc).toContain('<Sheet>');
+    expect(layoutSrc).toMatch(/<SheetTrigger render=\{/);
+    expect(layoutSrc).toContain('<SheetContent side="right"');
+    expect(layoutSrc).toMatch(/<SheetContent[\s\S]*<SidebarContent \/>/);
+  });
+
+  it('signs out through Firebase and returns to login route', () => {
+    expect(layoutSrc).toMatch(/const handleLogout[\s\S]*auth\.signOut\(\)/);
+    expect(layoutSrc).toMatch(/navigate\('\/login'\)/);
+    expect(layoutSrc).toMatch(/onClick=\{handleLogout\}/);
+  });
 });
 
 describe('Layout nav role matrix (regression guards)', () => {

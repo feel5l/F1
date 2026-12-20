@@ -26,5 +26,6 @@ describe('shouldFallbackToGoogleRedirect', () => {
     expect(shouldFallbackToGoogleRedirect('auth/network-request-failed')).toBe(false);
     expect(shouldFallbackToGoogleRedirect(null)).toBe(false);
     expect(shouldFallbackToGoogleRedirect(undefined)).toBe(false);
+    expect(shouldFallbackToGoogleRedirect('')).toBe(false);
   });
 });

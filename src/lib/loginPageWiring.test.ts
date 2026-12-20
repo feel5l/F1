@@ -29,6 +29,27 @@ describe('Login page auth wiring (Google + school email + password reset)', () =
     expect(loginSrc).toContain('getRedirectResult');
   });
 
+  it('does not treat empty getRedirectResult as a successful login (merged f4d9c76)', () => {
+    const redirectEffect = loginSrc.slice(
+      loginSrc.indexOf('getRedirectResult(auth)'),
+      loginSrc.indexOf('}, [navigate]);')
+    );
+    expect(redirectEffect).toMatch(/if \(!result\?\.user\) return;/);
+    expect(redirectEffect).toMatch(/navigate\('\/'\)/);
+  });
+
+  it('clears Google loading state even when falling back to redirect', () => {
+    const handler = loginSrc.slice(
+      loginSrc.indexOf('const handleGoogleLogin'),
+      loginSrc.indexOf('const handleLogin')
+    );
+    expect(handler).toMatch(/await signInWithRedirect\(auth, provider\)/);
+    expect(handler).toMatch(/finally \{[\s\S]*setLoading\(false\)/);
+    const redirectReturn = handler.indexOf('await signInWithRedirect');
+    const finallyBlock = handler.indexOf('finally');
+    expect(finallyBlock).toBeGreaterThan(redirectReturn);
+  });
+
   it('does not send password reset before validation passes', () => {
     expect(loginSrc).toMatch(/if \(!canRequestPasswordReset\(resetEmail\)\)/);
   });
