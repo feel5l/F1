@@ -23,4 +23,11 @@ describe('firebase client wiring (config + structured errors)', () => {
   it('re-exports OperationType for pages that route writes through handleFirestoreError', () => {
     expect(firebaseSrc).toMatch(/export \{ OperationType/);
   });
+
+  it('probes Firestore on load inside try/catch (avoids unhandled rejection on offline clients)', () => {
+    expect(firebaseSrc).toMatch(/async function testConnection\(\)/);
+    expect(firebaseSrc).toMatch(/try \{[\s\S]*getDocFromServer/);
+    expect(firebaseSrc).toMatch(/catch \(error\)/);
+    expect(firebaseSrc).toMatch(/testConnection\(\)/);
+  });
 });

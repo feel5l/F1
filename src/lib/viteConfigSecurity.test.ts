@@ -32,6 +32,14 @@ describe('vite/CI security wiring (merged PR #1 — no client secret injection)'
     expect(netlifySrc).not.toMatch(/VITE_/);
   });
 
+  it('keeps Netlify SPA fallback so deep links and smoke protected routes resolve index.html', () => {
+    expect(netlifySrc).toMatch(/\[\[redirects\]\]/);
+    expect(netlifySrc).toMatch(/from = "\/\*"/);
+    expect(netlifySrc).toMatch(/to = "\/index\.html"/);
+    expect(netlifySrc).toMatch(/status = 200/);
+    expect(netlifySrc).toMatch(/publish = "dist"/);
+  });
+
   it('.env.example documents that frontend must not ship API keys (merged security fix)', () => {
     expect(envExampleSrc).not.toMatch(/GEMINI_API_KEY\s*=/);
     expect(envExampleSrc).not.toMatch(/VITE_.*KEY/i);
