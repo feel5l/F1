@@ -11,6 +11,8 @@ describe('parseAttendancePeriod', () => {
     expect(parseAttendancePeriod('', 2)).toBe(2);
     expect(parseAttendancePeriod('abc', 2)).toBe(2);
     expect(parseAttendancePeriod('0', 2)).toBe(2);
+    expect(parseAttendancePeriod('-3', 2)).toBe(2);
+    expect(parseAttendancePeriod('3.9', 2)).toBe(3);
   });
 
   it('clamps periods above Firestore isValidSession max (prevents permission-denied writes)', () => {

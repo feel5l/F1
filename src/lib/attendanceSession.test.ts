@@ -23,4 +23,8 @@ describe('buildAttendanceSessionFields', () => {
     expect(atPeriodMax.teacherEmail).toBe(teacherEmail);
     expect(atPeriodMax.period).toBe(10);
   });
+
+  it('clamps oversized period before Firestore isValidSession rejects the write', () => {
+    expect(buildAttendanceSessionFields('تربية', '15', 'class-1', 't@x.com').period).toBe(10);
+  });
 });
