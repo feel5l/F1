@@ -13,6 +13,7 @@ import { Student, Class } from '../types';
 import { Badge } from '@/components/ui/badge';
 import { Plus, Edit2, Trash2, Search, Download, Upload, FileSpreadsheet } from 'lucide-react';
 import Papa from 'papaparse';
+import { canSaveStudentForm } from '../lib/studentFormValidate';
 import { formatCsvRow } from '../lib/csvExport';
 import {
   buildImportedStudentDocument,
@@ -118,7 +119,7 @@ export default function Students() {
   };
 
   const handleSave = async () => {
-    if (!formData.fullName || !formData.classId) {
+    if (!canSaveStudentForm(formData.fullName, formData.classId)) {
       toast.error('يرجى إكمال البيانات الأساسية');
       return;
     }

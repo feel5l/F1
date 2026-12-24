@@ -23,7 +23,8 @@ describe('Dashboard page wiring (KPI helpers + teacher scoping)', () => {
   it('chunks teacher class ids for Firestore in-queries (max 10 disjunctions)', () => {
     expect(dashboardSrc).toContain('chunkForFirestoreIn');
     expect(dashboardSrc).toMatch(/const classIdChunks = chunkForFirestoreIn\(classIds\)/);
-    expect(dashboardSrc).toMatch(/chunkSizes\.reduce\(\(sum,\s*n\) => sum \+ n,\s*0\)/);
+    expect(dashboardSrc).toContain('sumChunkQuerySizes');
+    expect(dashboardSrc).toMatch(/totalStudents = sumChunkQuerySizes\(chunkSizes\)/);
   });
 
   it('scopes today logs for teachers via shouldScopeAttendanceLogsByTeacherEmail', () => {

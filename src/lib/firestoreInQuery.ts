@@ -18,3 +18,8 @@ export function chunkForFirestoreIn<T>(
   }
   return chunks;
 }
+
+/** Sums document counts from parallel `in`-query chunks (e.g. teacher-scoped student totals). */
+export function sumChunkQuerySizes(chunkSizes: readonly number[]): number {
+  return chunkSizes.reduce((sum, n) => sum + n, 0);
+}

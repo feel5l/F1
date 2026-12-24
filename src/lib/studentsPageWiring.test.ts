@@ -26,6 +26,11 @@ describe('Students page wiring (import/export + Firestore errors)', () => {
     expect(studentsSrc).toMatch(/disabled=\{!importClassId \|\| importLoading\}/);
   });
 
+  it('gates student save with canSaveStudentForm before Firestore writes', () => {
+    expect(studentsSrc).toContain("from '../lib/studentFormValidate'");
+    expect(studentsSrc).toMatch(/if \(!canSaveStudentForm\(formData\.fullName,\s*formData\.classId\)\)/);
+  });
+
   it('routes student write/delete failures through handleFirestoreError', () => {
     expect(studentsSrc).toMatch(
       /handleFirestoreError\(err,\s*OperationType\.WRITE,\s*'students'\)/

@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Users, UserMinus, Clock, CheckCircle2 } from 'lucide-react';
 import { Student, AttendanceLog } from '../types';
 import { buildDashboardAttendanceKpisFromLogs } from '../lib/attendanceStats';
-import { chunkForFirestoreIn } from '../lib/firestoreInQuery';
+import { chunkForFirestoreIn, sumChunkQuerySizes } from '../lib/firestoreInQuery';
 import { canViewAllClasses, shouldScopeAttendanceLogsByTeacherEmail } from '../lib/roleAccess';
 
 export default function Dashboard() {
@@ -48,7 +48,7 @@ export default function Dashboard() {
                 return studentsSnap.size;
               })
             );
-            totalStudents = chunkSizes.reduce((sum, n) => sum + n, 0);
+            totalStudents = sumChunkQuerySizes(chunkSizes);
           } else {
             totalStudents = 0;
           }

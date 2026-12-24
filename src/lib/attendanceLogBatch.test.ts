@@ -28,4 +28,14 @@ describe('buildAttendanceLogPayloads', () => {
   it('returns an empty list when the roster map is empty', () => {
     expect(buildAttendanceLogPayloads({}, 's', 'c', 't@ghiabi.com')).toEqual([]);
   });
+
+  it('coalesces missing notes to empty strings for Firestore isValidLog', () => {
+    const payloads = buildAttendanceLogPayloads(
+      { s1: { status: 'حاضر', note: undefined as unknown as string } },
+      'session-1',
+      'class-1',
+      't@ghiabi.com'
+    );
+    expect(payloads[0].note).toBe('');
+  });
 });
