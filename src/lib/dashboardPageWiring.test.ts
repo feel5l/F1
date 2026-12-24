@@ -17,7 +17,13 @@ describe('Dashboard page wiring (KPI helpers + teacher scoping)', () => {
   it('scopes total students by role via canViewAllClasses', () => {
     expect(dashboardSrc).toContain('canViewAllClasses');
     expect(dashboardSrc).toMatch(/where\('teacherEmail',\s*'==',\s*user\?\.email\)/);
-    expect(dashboardSrc).toMatch(/where\('classId',\s*'in',\s*classIds\)/);
+    expect(dashboardSrc).toMatch(/where\('classId',\s*'in',\s*ids\)/);
+  });
+
+  it('chunks teacher class ids for Firestore in-queries (max 10 disjunctions)', () => {
+    expect(dashboardSrc).toContain('chunkForFirestoreIn');
+    expect(dashboardSrc).toMatch(/const classIdChunks = chunkForFirestoreIn\(classIds\)/);
+    expect(dashboardSrc).toMatch(/chunkSizes\.reduce\(\(sum,\s*n\) => sum \+ n,\s*0\)/);
   });
 
   it('scopes today logs for teachers via shouldScopeAttendanceLogsByTeacherEmail', () => {

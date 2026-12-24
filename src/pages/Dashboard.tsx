@@ -6,6 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Users, UserMinus, Clock, CheckCircle2 } from 'lucide-react';
 import { Student, AttendanceLog } from '../types';
 import { buildDashboardAttendanceKpisFromLogs } from '../lib/attendanceStats';
+import { chunkForFirestoreIn } from '../lib/firestoreInQuery';
 import { canViewAllClasses, shouldScopeAttendanceLogsByTeacherEmail } from '../lib/roleAccess';
 
 export default function Dashboard() {
@@ -38,8 +39,16 @@ export default function Dashboard() {
           const classIds = classesSnap.docs.map(doc => doc.id);
           
           if (classIds.length > 0) {
-            const studentsSnap = await getDocs(query(collection(db, 'students'), where('classId', 'in', classIds)));
-            totalStudents = studentsSnap.size;
+            const classIdChunks = chunkForFirestoreIn(classIds);
+            const chunkSizes = await Promise.all(
+              classIdChunks.map(async (ids) => {
+                const studentsSnap = await getDocs(
+                  query(collection(db, 'students'), where('classId', 'in', ids))
+                );
+                return studentsSnap.size;
+              })
+            );
+            totalStudents = chunkSizes.reduce((sum, n) => sum + n, 0);
           } else {
             totalStudents = 0;
           }

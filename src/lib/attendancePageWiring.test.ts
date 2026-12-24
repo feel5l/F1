@@ -39,7 +39,11 @@ describe('Attendance page wiring (class scope + submit pipeline + Firestore erro
 
   it('gates submit and builds session/logs through shared helpers', () => {
     expect(attendanceSrc).toContain('canSubmitAttendanceSession');
-    expect(attendanceSrc).toMatch(/if \(!canSubmitAttendanceSession\(selectedClass,\s*subject,\s*user\?\.email\)\)/);
+    expect(attendanceSrc).toMatch(
+      /if \(!canSubmitAttendanceSession\(selectedClass,\s*subject,\s*user\?\.email,\s*rosterSize\)\)/
+    );
+    expect(attendanceSrc).toMatch(/const rosterSize = Object\.keys\(attendance\)\.length/);
+    expect(attendanceSrc).toContain('buildAttendanceLogPayloads');
     expect(attendanceSrc).toContain('buildAttendanceSessionFields');
     expect(attendanceSrc).toMatch(/\.\.\.buildAttendanceSessionFields\(subject,\s*period,\s*selectedClass,\s*user\.email\)/);
     expect(attendanceSrc).toContain('countAttendanceStatuses');
@@ -58,7 +62,9 @@ describe('Attendance page wiring (class scope + submit pipeline + Firestore erro
       attendanceSrc.indexOf('const attendanceList')
     );
     expect(submitBlock).toMatch(/buildAttendanceSessionFields\([\s\S]*user\.email/);
-    expect(submitBlock).toMatch(/teacherEmail:\s*user\.email/);
+    expect(submitBlock).toMatch(
+      /buildAttendanceLogPayloads\([\s\S]*user\.email/
+    );
   });
 
   it('routes attendance write failures through handleFirestoreError', () => {

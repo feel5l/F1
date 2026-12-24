@@ -83,17 +83,23 @@ describe('Firestore rules ↔ client data contracts', () => {
     expect(attendanceSrc).toMatch(
       /buildAttendanceSessionFields\(subject,\s*period,\s*selectedClass,\s*user\.email\)/
     );
-    expect(attendanceSrc).toMatch(/teacherEmail:\s*user\.email/);
+    expect(attendanceSrc).toMatch(
+      /buildAttendanceLogPayloads\([\s\S]*user\.email/
+    );
   });
 
   it('attendance log writes include isValidLog fields (classId + teacherEmail)', () => {
+    expect(attendanceSrc).toContain('buildAttendanceLogPayloads');
     const logBlock = attendanceSrc.match(
       /addDoc\(collection\(db,\s*'attendanceLogs'\),\s*\{([\s\S]*?)\}\)/
     );
     expect(logBlock).not.toBeNull();
     const body = logBlock![1];
-    for (const field of ['studentId', 'sessionId', 'classId', 'teacherEmail', 'status', 'timestamp']) {
-      expect(body).toContain(field);
+    expect(body).toContain('...payload');
+    expect(body).toContain('timestamp');
+    const batchSrc = readFileSync(resolve(__dirname, 'attendanceLogBatch.ts'), 'utf8');
+    for (const field of ['studentId', 'sessionId', 'classId', 'teacherEmail', 'status', 'note']) {
+      expect(batchSrc).toContain(field);
     }
     expect(rulesSrc).toMatch(/function isValidLog\(data\)[\s\S]*isValidId\(data\.classId\)/);
     expect(rulesSrc).toMatch(/data\.teacherEmail is string/);
