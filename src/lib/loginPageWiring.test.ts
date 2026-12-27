@@ -22,4 +22,13 @@ describe('Login page wiring (Google + school email normalization)', () => {
     expect(loginSrc).toMatch(/type="password"[\s\S]*required/);
     expect(loginSrc).toMatch(/id="email"[\s\S]*required/);
   });
+
+  it('wires password reset dialog fields used by e2e smoke_test.py', () => {
+    expect(loginSrc).toContain('DialogTrigger render=');
+    expect(loginSrc).toContain('id="resetEmail"');
+    expect(loginSrc).toMatch(/if \(!fullEmail\)/);
+    expect(loginSrc).toContain('sendPasswordResetEmail');
+    expect(loginSrc).toContain('إلغاء');
+    expect(loginSrc).toContain('إرسال الرابط');
+  });
 });
