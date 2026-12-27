@@ -20,4 +20,11 @@ describe('Layout navigation wiring (RBAC)', () => {
   it('returns to /login after sign-out', () => {
     expect(layoutSrc).toMatch(/auth\.signOut\(\)[\s\S]*navigate\('\/login'\)/);
   });
+
+  it('keeps mobile navigation on Base UI SheetTrigger render slots', () => {
+    expect(layoutSrc).toContain('<Sheet>');
+    expect(layoutSrc).toMatch(/<SheetTrigger render=\{/);
+    expect(layoutSrc).toContain('<SheetContent side="right"');
+    expect(layoutSrc).toContain('<SidebarContent />');
+  });
 });
