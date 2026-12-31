@@ -13,7 +13,7 @@ describe('Login page wiring (Google + school email normalization)', () => {
 
   it('supports Google popup with redirect fallback when popup is blocked', () => {
     expect(loginSrc).toContain('signInWithPopup');
-    expect(loginSrc).toContain('auth/popup-blocked');
+    expect(loginSrc).toContain('shouldUseGoogleRedirectFallback');
     expect(loginSrc).toContain('signInWithRedirect');
     expect(loginSrc).toContain('getRedirectResult');
   });
