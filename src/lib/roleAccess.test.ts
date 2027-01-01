@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import {
   BOOTSTRAP_ADMIN_EMAIL,
   canViewAllClasses,
+  filterClassesForUser,
   deriveAuthRoleFlags,
   getRoleLabel,
   isRoleAllowedForNav,
@@ -24,6 +25,26 @@ describe('deriveAuthRoleFlags', () => {
       isTeacher: false,
       isSupervisor: true,
     });
+  });
+});
+
+describe('filterClassesForUser', () => {
+  const classes = [
+    { id: 'a', teacherEmail: 't1@school.com' },
+    { id: 'b', teacherEmail: 't2@school.com' },
+  ];
+
+  it('returns every class for roles that can view all', () => {
+    expect(filterClassesForUser(classes, false, 'SUPERVISOR', 't1@school.com')).toHaveLength(2);
+  });
+
+  it('scopes to the signed-in teacher email otherwise', () => {
+    const scoped = filterClassesForUser(classes, false, 'TEACHER', 't1@school.com');
+    expect(scoped).toEqual([{ id: 'a', teacherEmail: 't1@school.com' }]);
+  });
+
+  it('returns empty when teacher email is missing', () => {
+    expect(filterClassesForUser(classes, false, 'TEACHER', undefined)).toEqual([]);
   });
 });
 

@@ -26,6 +26,17 @@ export function canViewAllClasses(isAdmin: boolean, appRole?: AppRole): boolean 
   );
 }
 
+export function filterClassesForUser<T extends { teacherEmail?: string }>(
+  classes: readonly T[],
+  isAdmin: boolean,
+  appRole: AppRole | undefined,
+  userEmail: string | undefined
+): T[] {
+  if (canViewAllClasses(isAdmin, appRole)) return [...classes];
+  if (!userEmail) return [];
+  return classes.filter((c) => c.teacherEmail === userEmail);
+}
+
 export function shouldBootstrapAdminRole(
   email: string | null | undefined,
   roleData: { role?: string } | null | undefined

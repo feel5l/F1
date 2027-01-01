@@ -20,10 +20,12 @@ describe('teacher data scope wiring (class / log isolation)', () => {
     expect(dashboardSrc).toMatch(/if \(!isAdmin && user\?\.email\)/);
   });
 
-  it('Reports filters classes and log queries for non-admin teachers', () => {
-    expect(reportsSrc).toMatch(/classList\.filter\(c => c\.teacherEmail === user\?\.email\)/);
+  it('Reports scopes classes via filterClassesForUser and log queries for non-admin teachers', () => {
+    expect(reportsSrc).toContain('filterClassesForUser(classList, isAdmin, staffMember?.appRole, user?.email)');
     expect(reportsSrc).toMatch(/if \(!isAdmin && user\?\.email\)/);
     expect(reportsSrc).toMatch(/where\('teacherEmail', '==', user\.email\)/);
+    expect(reportsSrc).toContain('filterLogsByDateRange');
+    expect(reportsSrc).toContain('computeReportsAttendanceRate');
   });
 
   it('Logs queries attendance sessions for the signed-in teacher when not admin', () => {
