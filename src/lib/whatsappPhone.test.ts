@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { buildWhatsAppUrl, digitsOnlyPhone } from './whatsappPhone';
+import { buildWhatsAppUrl, digitsOnlyPhone, resolveGuardianPhoneDigits } from './whatsappPhone';
 
 describe('digitsOnlyPhone', () => {
   it('strips formatting characters from Saudi-style numbers', () => {
@@ -9,6 +9,18 @@ describe('digitsOnlyPhone', () => {
 
   it('returns empty string when no digits remain', () => {
     expect(digitsOnlyPhone('---')).toBe('');
+  });
+});
+
+describe('resolveGuardianPhoneDigits', () => {
+  it('returns digits when phone is present', () => {
+    expect(resolveGuardianPhoneDigits('050-111-2222')).toBe('0501112222');
+  });
+
+  it('returns null for missing or non-numeric input', () => {
+    expect(resolveGuardianPhoneDigits(undefined)).toBeNull();
+    expect(resolveGuardianPhoneDigits('')).toBeNull();
+    expect(resolveGuardianPhoneDigits('---')).toBeNull();
   });
 });
 

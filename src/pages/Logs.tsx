@@ -12,7 +12,8 @@ import { ar } from 'date-fns/locale';
 import { MessageCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
-import { buildWhatsAppUrl, digitsOnlyPhone } from '../lib/whatsappPhone';
+import { buildGuardianAbsenceWhatsAppMessage } from '../lib/guardianNotification';
+import { buildWhatsAppUrl, resolveGuardianPhoneDigits } from '../lib/whatsappPhone';
 
 export default function Logs() {
   const { user, isAdmin } = useAuth();
@@ -76,13 +77,13 @@ export default function Logs() {
 
     const date = log.timestamp instanceof Timestamp ? log.timestamp.toDate() : new Date();
     const formattedDate = format(date, 'PPP', { locale: ar });
-    const message = `السلام عليكم، نود إحاطتكم بظهور ابنكم/ابنتكم ${student.fullName} غائباً (أو متأخراً) عن مدرسة زيد بن ثابت اليوم ${formattedDate}. نرجو تزويدنا بالعذر. شكراً لكم.`;
-    
-    const cleanPhone = digitsOnlyPhone(student.guardianPhone);
+    const cleanPhone = resolveGuardianPhoneDigits(student.guardianPhone);
     if (!cleanPhone) {
       toast.error('رقم ولي الأمر غير صالح');
       return;
     }
+
+    const message = buildGuardianAbsenceWhatsAppMessage(student.fullName, formattedDate);
     window.open(buildWhatsAppUrl(cleanPhone, message), '_blank');
   };
 
