@@ -13,6 +13,7 @@ import { toast } from 'sonner';
 import { Class, Student, AttendanceStatus } from '../types';
 import { canViewAllClasses } from '../lib/roleAccess';
 import { countAttendanceStatuses } from '../lib/attendanceStats';
+import { isAttendanceSubmitReady, parseAttendancePeriod } from '../lib/attendanceSubmit';
 import { CheckCircle2, XCircle, Clock, FileText, Loader2 } from 'lucide-react';
 
 export default function Attendance() {
@@ -74,7 +75,7 @@ export default function Attendance() {
   };
 
   const submitAttendance = async () => {
-    if (!selectedClass || !subject || !user?.email) {
+    if (!isAttendanceSubmitReady({ selectedClass, subject, teacherEmail: user?.email })) {
       toast.error('يرجى ملء كافة البيانات');
       return;
     }
@@ -84,7 +85,7 @@ export default function Attendance() {
       // 1. Create session
       const sessionData = {
         date: serverTimestamp(),
-        period: parseInt(period),
+        period: parseAttendancePeriod(period),
         subject,
         classId: selectedClass,
         teacherEmail: user.email,
